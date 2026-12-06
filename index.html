@@ -374,18 +374,10 @@ textarea.in{min-height:84px;resize:vertical}
 .hbar{display:block;height:8px;border-radius:99px;background:var(--surface2);margin-top:14px;overflow:hidden}
 .hbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .doors{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;z-index:3}
-.door{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;border:0;padding:28px 26px calc(34px + env(safe-area-inset-bottom)) 26px;font:inherit;width:100%}
-.door:first-child{padding-top:calc(34px + env(safe-area-inset-top))}
-.door .hic{background:rgba(255,255,255,.2);color:inherit;width:56px;height:56px;border-radius:18px;margin-bottom:auto}
-.door .hic svg{width:30px;height:30px}
-.door b{display:block;font-size:44px;line-height:1.05;margin:14px 0 6px;font-family:var(--display)}
-.door .hsub{color:inherit;opacity:.85;font-size:16px}
-.door .hbar{width:100%;background:rgba(255,255,255,.28)}
-.door .hbar i{background:currentColor}
+.door{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;border:0;padding:0;font:700 clamp(40px,12vw,64px)/1 var(--display);letter-spacing:-.02em;width:100%}
 .d1{background:linear-gradient(145deg,var(--plus-a),var(--plus-b));color:var(--plus-ink)}
 .d2{background:var(--ink);color:var(--bg)}
-.d2 .hic{background:rgba(127,127,127,.28)}
-.dname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:700;font-size:16px;padding:9px 18px;border-radius:99px;box-shadow:var(--shadow-lg);pointer-events:none}
+.dname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;box-shadow:var(--shadow-lg);pointer-events:none}
 a{color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -1735,7 +1727,7 @@ function vHome(){
   const ic=p=>`<span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
   const fsub=g.kcal>0?(left>=0?'Zbývá '+fmt(left)+' kcal':'Přes cíl o '+fmt(-left)+' kcal')+' · snědeno '+fmt(t.kcal)+' z '+fmt(g.kcal):'Nastav si cíle a zapisuj jídlo';
   const tsub=a?'Běží: '+esc(a.name)+' · '+a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.d).length,0)+' sérií hotovo · pokračovat':last?'Naposledy: '+esc(last.name)+' '+(ago<=0?'dnes':ago===1?'včera':'před '+ago+' dny')+' · '+wk+'× za 7 dní':'Zatím žádný trénink';
-  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food">${ic('<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 3c-2 2-3 5-3 8h3v10"/>')}<b>Jídlo</b><span class="hsub">${fsub}</span><span class="hbar"><i style="width:${pct}%"></i></span></button><button class="door d2" data-act="sec" data-s="train">${ic('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>')}<b>Trénink</b><span class="hsub">${tsub}</span></button><span class="dname">Moje FIT</span></div>`;
+  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink">Trénink</button><span class="dname">Moje<br>FIT</span></div>`;
 }
 function vTrain(){
   const T=TR();
