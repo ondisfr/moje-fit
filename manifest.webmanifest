@@ -1,6 +1,6 @@
 {
-  "name": "Můj talíř",
-  "short_name": "Můj talíř",
+  "name": "Moje FIT",
+  "short_name": "Moje FIT",
   "description": "Osobní sledování jídla, kalorií a makroživin.",
   "lang": "cs",
   "start_url": "./",

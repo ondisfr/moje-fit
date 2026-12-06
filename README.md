@@ -1,4 +1,4 @@
-# Můj talíř
+# Moje FIT
 
 Osobní sledování jídla, kalorií a makroživin. Jedna stránka bez serveru: všechna data jsou jen v tvém telefonu (v prohlížeči), nic se neposílá na žádný server kromě dotazů na AI.
 
