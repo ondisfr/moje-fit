@@ -364,19 +364,35 @@ textarea.in{min-height:84px;resize:vertical}
 #trbn{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;z-index:4}
 #trbn[hidden]{display:none}
 .spark{width:100%;height:90px;display:block;margin:6px 0}
+.nav[hidden]{display:none}
+.ph-btns{display:flex;gap:8px}
+.hcard{display:block;width:100%;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:26px;padding:22px;margin-top:14px;color:var(--ink);font:inherit;min-height:140px}
+.hcard b{display:block;font-size:26px;margin:12px 0 4px}
+.hcard .hsub{display:block;color:var(--muted);font-size:15px}
+.hic{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--accent);color:var(--accent-ink)}
+.hic svg{width:26px;height:26px}
+.hbar{display:block;height:8px;border-radius:99px;background:var(--surface2);margin-top:14px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 a{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
 <div id="app"><div id="view"></div></div>
 
-<nav class="nav" aria-label="Hlavní navigace">
+<nav class="nav" id="navf" hidden aria-label="Hlavní navigace">
   <button class="tb" data-act="tab" data-t="today" id="tab-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Dnes</button>
   <button class="tb" data-act="tab" data-t="menu" id="tab-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Menu</button>
   <button class="plus" data-act="add" id="plus" aria-label="Přidat jídlo mimo plán"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="tb" data-act="tab" data-t="week" id="tab-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Přehled</button>
-  <button class="tb" data-act="tab" data-t="train" id="tab-train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Trénink</button>
   <button class="tb" data-act="tab" data-t="ai" id="tab-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H10l-5 4z"/></svg>Poradna</button>
+</nav>
+
+<nav class="nav" id="navt" hidden aria-label="Navigace tréninku">
+  <button class="tb" data-act="tab" data-t="train" id="tt-train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg> Trénink</button>
+  <button class="tb" data-act="tab" data-t="thist" id="tt-thist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg> Historie</button>
+  <button class="plus" data-act="trplus" aria-label="Přidat cvik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tb" data-act="tab" data-t="tprog" id="tt-tprog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/></svg> Progres</button>
+  <button class="tb" data-act="home" id="tt-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg> Domů</button>
 </nav>
 
 <div class="overlay" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -521,7 +537,7 @@ function mergeProfile(p){
 }
 
 /* ---------- state ---------- */
-const S={profile:mergeProfile(null),days:{},date:todayKey(),tab:'today',sync:'pending',pick:false,menuT:'trening',busy:'',editing:false};
+const S={profile:mergeProfile(null),days:{},date:todayKey(),sec:'home',tab:'today',sync:'pending',pick:false,menuT:'trening',busy:'',editing:false};
 let SH=null,undo=null,SAMPLE=null,PHOTO=false,onbShown=false,migShown=false,CHAT=[],chatBusy=false;
 const LS='moj-talir.v2';
 
@@ -870,7 +886,8 @@ const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PALETTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.4-1-2.5 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
-function pagehead(title,gear){return `<div class="pagehead"><h1>${title}</h1>${gear===false?'':`<button class="iconbtn" data-act="tab" data-t="settings" aria-label="Cíle a nastavení">${GEAR}</button>`}</div>`;}
+const HOMEIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>';
+function pagehead(title,gear){return `<div class="pagehead"><h1>${title}</h1><div class="ph-btns"><button class="iconbtn" data-act="home" aria-label="Domů, výběr části">${HOMEIC}</button>${gear===false?'':`<button class="iconbtn" data-act="tab" data-t="settings" aria-label="Cíle a nastavení">${GEAR}</button>`}</div></div>`;}
 function itemRow(e,o){
   o=o||{};
   const isDone=counted(e);
@@ -927,7 +944,7 @@ function vToday(){
   const weekendHint='';
   const mac=(label,val,goal,color)=>{const ov=goal>0&&val>goal*1.005;return `<div class="macro${ov?' over':''}"><div class="ml">${label}${ov?' ⚠':''}</div><div class="mv">${fmt(val)}<span> / ${fmt(goal)} g</span></div><div class="bar" role="img" aria-label="${label} ${fmt(val)} z ${fmt(goal)} g${ov?', překročeno':''}"><i style="width:${goal>0?Math.min(100,val/goal*100).toFixed(0):0}%;background:${color}"></i></div>${ov?`<div class="bar ov2" role="img" aria-label="Překročení ${fmt(val-goal)} g"><i style="width:${Math.min(100,(val-goal)/goal*100).toFixed(0)}%"></i></div><div class="ovt">+${fmt(val-goal)} g nad cíl</div>`:''}</div>`;};
   return `
-  <div class="topbar"><span class="brand">Můj talíř</span><span style="display:flex;gap:10px"><button class="iconbtn" data-act="skin" aria-label="Změnit vzhled">${PALETTE}</button><button class="iconbtn" data-act="tab" data-t="settings" aria-label="Cíle a nastavení">${GEAR}</button></span></div>
+  <div class="topbar"><span style="display:flex;gap:10px;align-items:center"><button class="iconbtn" data-act="home" aria-label="Domů, výběr části">${HOMEIC}</button><span class="brand">Můj talíř</span></span><span style="display:flex;gap:10px"><button class="iconbtn" data-act="skin" aria-label="Změnit vzhled">${PALETTE}</button><button class="iconbtn" data-act="tab" data-t="settings" aria-label="Cíle a nastavení">${GEAR}</button></span></div>
   <div class="datebar">
     <button class="iconbtn" data-act="prev" aria-label="Předchozí den"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="lbl" data-act="today" aria-label="Přejít na dnešek"><b>${esc(lab.a)}</b>${lab.b?`<small>${esc(lab.b)}</small>`:''}</button>
@@ -1130,8 +1147,9 @@ function applySkin(){document.documentElement.setAttribute('data-skin',S.profile
 function render(){
   applySkin();
   document.body.classList.toggle('locked-day',isLocked());
-  $('#view').innerHTML=S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='ai'?vAI():vSettings();
-  ['today','menu','week','train','ai'].forEach(t=>{const b=$('#tab-'+t);b.classList.toggle('on',S.tab===t);if(S.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='ai'?vAI():vSettings();
+  $('#navf').hidden=S.sec!=='food';$('#navt').hidden=S.sec!=='train';
+  [['today','#tab-'],['menu','#tab-'],['week','#tab-'],['ai','#tab-'],['train','#tt-'],['thist','#tt-'],['tprog','#tt-']].forEach(a=>{const b=$(a[1]+a[0]);if(!b)return;const on=S.tab===a[0];b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   trAfter();
 }
 
@@ -1375,6 +1393,9 @@ async function runQtyPhoto(file){
 function listFor(){return SH&&SH.tpl?S.profile.menus[SH.tpl]:ensureDay(S.date).entries;}
 const ACT={
   toggleedit(){S.editing=!S.editing;render();},
+  home(){S.sec='home';UNLOCK=null;S.date=todayKey();S.editing=false;S.pick=false;render();window.scrollTo(0,0);},
+  sec(t){S.sec=t.dataset.s;S.date=todayKey();S.editing=false;S.tab=S.sec==='train'?'train':'today';render();window.scrollTo(0,0);},
+  trplus(){if(!TR().act)ACT.trempty();ACT.trexadd();},
   delday(t){
     const key=S.date,d=ensureDay(key),i=d.entries.findIndex(x=>x.id===t.dataset.id);if(i<0)return;
     let gone;withStatus(()=>{gone=d.entries.splice(i,1)[0];});
@@ -1384,7 +1405,7 @@ const ACT={
   infohit(){openSheet({view:'info'});},
   unlockday(){UNLOCK=S.date;render();toast('Úpravy dne zapnuty.');},
   lockday(){UNLOCK=null;S.editing=false;render();},
-  tab(t){UNLOCK=null;if(t.dataset.t!=='today')S.date=todayKey();S.editing=false;S.tab=t.dataset.t;render();window.scrollTo(0,0);},
+  tab(t){S.sec=['train','thist','tprog'].indexOf(t.dataset.t)>=0?'train':'food';UNLOCK=null;if(t.dataset.t!=='today')S.date=todayKey();S.editing=false;S.tab=t.dataset.t;render();window.scrollTo(0,0);},
   closeday(){const d=ensureDay(S.date),key=S.date;d.closed=true;persist('d'+key);render();toast('Den ukončen a započítán do statistik.',()=>{ensureDay(key).closed=false;persist('d'+key);render();},'Zpět');},
   reopenday(){const d=ensureDay(S.date);d.closed=false;persist('d'+S.date);render();toast('Den je znovu otevřený.');},
   gotoday(t){UNLOCK=null;S.date=t.dataset.k;S.tab='today';S.pick=false;render();window.scrollTo(0,0);},
@@ -1679,24 +1700,44 @@ function beep(){try{if(AC){const o=AC.createOscillator(),g=AC.createGain();o.con
 function wake(){try{if(!navigator.wakeLock||WL)return;navigator.wakeLock.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null;});}).catch(()=>{});}catch(e){}}
 function trAfter(){
   const a=TR().act,b=$('#trbn');
-  if(b){if(a&&S.tab!=='train'){b.hidden=false;b.innerHTML='<button class="btn" style="width:100%" data-act="tab" data-t="train">Běží trénink: '+esc(a.name)+' · pokračovat</button>';}else b.hidden=true;}
+  if(b){if(a&&S.sec==='food'){b.hidden=false;b.innerHTML='<button class="btn" style="width:100%" data-act="tab" data-t="train">Běží trénink: '+esc(a.name)+' · pokračovat</button>';}else b.hidden=true;}
   if(a&&S.tab==='train')wake();
 }
 const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function logRow(l){const n=l.ex.reduce((a,x)=>a+x.sets.length,0),v=l.ex.reduce((a,x)=>a+volOf(x.sets),0),kc=trKcal(l.date),dur=(l.t1>l.t0)?Math.round((l.t1-l.t0)/60000):0;
+  return `<button class="trhist" data-act="trlog" data-id="${esc(l.id)}"><b>${esc(l.name)}</b> <span class="sub" style="margin:0">· ${esc(trDate(l.date))}</span><small>${cv(l.ex.length)} · ${n} sérií · ${fmt(v)} kg${dur?' · '+dur+' min':''}${kc?' · jídlo ten den '+fmt(kc)+' kcal':''}</small></button>`;}
+function exListHTML(){
+  const m={};TR().logs.forEach(l=>l.ex.forEach(x=>{const o=m[x.n]||(m[x.n]={n:x.n,c:0,b:0,d:l.date});o.c++;x.sets.forEach(s=>{o.b=Math.max(o.b,e1(s.w,s.r));});if(l.date>o.d)o.d=l.date;}));
+  const list=Object.keys(m).map(k=>m[k]).sort((a,b)=>b.d.localeCompare(a.d));
+  if(!list.length)return '<section class="card"><p class="sub" style="margin:0">Progres se ukáže po prvním dokončeném tréninku.</p></section>';
+  return `<ul class="res">${list.map(o=>`<li><button class="row" data-act="trexd" data-n="${esc(o.n)}"><span class="rt"><span class="rn">${esc(o.n)}</span><small>${o.c}× · naposledy ${esc(trDate(o.d))}</small></span><span class="rk">${o.b?fmt(o.b):'–'} <span>kg</span></span></button></li>`).join('')}</ul><p class="sub" style="margin-top:8px">Číslo vpravo je odhad nejlepšího maxima na jedno opakování (Epley).</p>`;
+}
+function vTHist(){const L=TR().logs;return `${pagehead('Historie',false)}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
+function vTProg(){return `${pagehead('Progres',false)}${exListHTML()}`;}
+function vHome(){
+  const T=TR(),a=T.act,d=getDay(todayKey()),t=totals(d),g=goalFor(d);
+  const pct=g.kcal>0?Math.min(100,Math.round(t.kcal/g.kcal*100)):0,left=Math.round(g.kcal-t.kcal),last=T.logs[0];
+  const ago=last?Math.round((new Date(todayKey())-new Date(last.date))/86400000):0,wk=T.logs.filter(l=>l.date>=addDays(todayKey(),-6)).length;
+  const ic=p=>`<span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+  const fsub=g.kcal>0?(left>=0?'Zbývá '+fmt(left)+' kcal':'Přes cíl o '+fmt(-left)+' kcal')+' · snědeno '+fmt(t.kcal)+' z '+fmt(g.kcal):'Nastav si cíle a zapisuj jídlo';
+  const tsub=a?'Běží: '+esc(a.name)+' · '+a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.d).length,0)+' sérií hotovo · pokračovat':last?'Naposledy: '+esc(last.name)+' '+(ago<=0?'dnes':ago===1?'včera':'před '+ago+' dny')+' · '+wk+'× za 7 dní':'Zatím žádný trénink';
+  return `<div class="pagehead"><h1>Můj talíř</h1></div><p class="sub" style="margin-top:-6px">Co budeme dnes řešit?</p>
+  <button class="hcard" data-act="sec" data-s="food">${ic('<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 3c-2 2-3 5-3 8h3v10"/>')}<b>Jídlo</b><span class="hsub">${fsub}</span><span class="hbar"><i style="width:${pct}%"></i></span></button>
+  <button class="hcard" data-act="sec" data-s="train">${ic('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>')}<b>Trénink</b><span class="hsub">${tsub}</span></button>`;
+}
 function vTrain(){
   const T=TR();
   if(T.act)return vTrainAct(T.act);
   const cut=addDays(todayKey(),-6),wk=T.logs.filter(l=>l.date>=cut);
   const wsets=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0),wvol=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+volOf(x.sets),0),0);
   const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="trstart" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)} · ${esc(t.ex.slice(0,3).map(x=>x.n).join(', '))}${t.ex.length>3?'…':''}</small></button><button class="iconbtn" data-act="trtpldel" data-id="${esc(t.id)}" aria-label="Smazat šablonu ${esc(t.name)}">${ICX}</button></div>`).join('');
-  const hist=T.logs.slice(0,10).map(l=>{const n=l.ex.reduce((a,x)=>a+x.sets.length,0),v=l.ex.reduce((a,x)=>a+volOf(x.sets),0),kc=trKcal(l.date),dur=(l.t1>l.t0)?Math.round((l.t1-l.t0)/60000):0;
-    return `<button class="trhist" data-act="trlog" data-id="${esc(l.id)}"><b>${esc(l.name)}</b> <span class="sub" style="margin:0">· ${esc(trDate(l.date))}</span><small>${cv(l.ex.length)} · ${n} sérií · ${fmt(v)} kg${dur?' · '+dur+' min':''}${kc?' · jídlo ten den '+fmt(kc)+' kcal':''}</small></button>`;}).join('');
-  return `${pagehead('Trénink')}
+  const hist=T.logs.slice(0,3).map(logRow).join('');
+  return `${pagehead('Trénink',false)}
   <section class="card"><div class="trstats"><div><b>${wk.length}</b><span>tréninků za 7 dní</span></div><div><b>${wsets}</b><span>sérií</span></div><div><b>${fmt1(wvol/1000)}</b><span>tun objemu</span></div></div>
   <button class="btn" style="width:100%;margin-top:14px" data-act="trempty">Začít trénink</button></section>
   <div class="lab" style="margin-top:18px">Šablony</div>${tp||'<p class="sub">Šablonu uložíš během tréninku tlačítkem „Uložit jako šablonu“.</p>'}
-  ${T.logs.length?`<div class="lab" style="margin-top:18px">Poslední tréninky</div>${hist}<button class="btn ghost" style="width:100%;margin-top:12px" data-act="trexlist">Progres cviků</button>`:''}`;
+  ${T.logs.length?`<div class="lab" style="margin-top:18px">Poslední tréninky</div>${hist}`:''}`;
 }
 function vTrainAct(a){
   const T=TR();
@@ -1709,7 +1750,7 @@ function vTrainAct(a){
     return `<section class="card"><div class="trexh"><h3>${esc(x.n)}</h3><button class="iconbtn" data-act="trexdel" data-e="${ei}" aria-label="Odebrat cvik ${esc(x.n)}">${ICX}</button></div><p class="sub" style="margin:2px 0 4px">${esc(hint)}</p>${rows}<div class="actions"><button class="btn ghost" data-act="trsetadd" data-e="${ei}">+ Série</button><button class="btn ghost" data-act="trsetdel" data-e="${ei}">− Série</button></div></section>`;
   }).join('');
   const left=a.rest?Math.ceil((a.rest.end-Date.now())/1000):0;
-  return `${pagehead('Trénink')}
+  return `${pagehead('Trénink',false)}
   <section class="card"><input class="in" data-tr="name" value="${esc(a.name)}" aria-label="Název tréninku" maxlength="40"><div class="trtimes"><span>Čas <b id="trtime">${mmss((Date.now()-a.t0)/1000)}</b></span><button class="chip" data-act="trrestdur">Pauza ${T.rest} s</button></div></section>
   <div class="restbar" id="trrest"${(a.rest&&left>0)?'':' hidden'}><span>Pauza <b id="trrt">${mmss(left)}</b></span><button data-act="trrest" data-d="-15">−15</button><button data-act="trrest" data-d="15">+15</button><button data-act="trrestoff">Dost</button></div>
   ${ex||'<section class="card"><p class="sub" style="margin:0">Přidej první cvik tlačítkem níže nebo plusem dole.</p></section>'}
@@ -1761,9 +1802,9 @@ function trCtx(){
   return '\nTrénink za posledních 28 dní: '+rec.length+' tréninků (asi '+(Math.round(rec.length/4*10)/10)+'× týdně). Poslední: '+rec[0].name+' '+rec[0].date+'. Vývoj cviků: '+lines.join('; ')+'.';
 }
 Object.assign(ACT,{
-  trempty(){const T=TR();if(!T.act){T.act=newAct('Trénink',[]);persist('profile');}S.tab='train';render();window.scrollTo(0,0);},
+  trempty(){const T=TR();if(!T.act){T.act=newAct('Trénink',[]);persist('profile');}S.sec='train';S.tab='train';render();window.scrollTo(0,0);},
   trstart(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const p=T.tpls.find(x=>x.id===t.dataset.id);if(!p)return;T.act=newAct(p.name,p.ex.map(e=>({n:e.n,sets:Array.from({length:e.k},emptySet)})));persist('profile');render();window.scrollTo(0,0);},
-  trrepeat(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const l=T.logs.find(x=>x.id===t.dataset.id);if(!l)return;T.act=newAct(l.name,l.ex.map(e=>({n:e.n,sets:Array.from({length:e.sets.length},emptySet)})));closeSheet();S.tab='train';persist('profile');render();window.scrollTo(0,0);},
+  trrepeat(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const l=T.logs.find(x=>x.id===t.dataset.id);if(!l)return;T.act=newAct(l.name,l.ex.map(e=>({n:e.n,sets:Array.from({length:e.sets.length},emptySet)})));closeSheet();S.sec='train';S.tab='train';persist('profile');render();window.scrollTo(0,0);},
   trset(t){
     const a=TR().act;if(!a)return;const x=a.ex[+t.dataset.e],s=x&&x.sets[+t.dataset.s];if(!s)return;
     if(s.d){s.d=false;persist('profile');render();return;}
