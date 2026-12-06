@@ -1,0 +1,17 @@
+{
+  "name": "Můj talíř",
+  "short_name": "Můj talíř",
+  "description": "Osobní sledování jídla, kalorií a makroživin.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF4EA",
+  "theme_color": "#FF7A3D",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
