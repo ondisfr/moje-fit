@@ -189,7 +189,7 @@ label.btn{position:relative;display:block;text-align:center;cursor:pointer}
 
 /* nav */
 .nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;z-index:5;display:flex;align-items:center;padding:6px;border-radius:30px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--shadow-lg)}
-.nav .tb{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;color:var(--muted);font-size:11.5px;font-weight:700;min-height:54px;border-radius:20px}
+.nav .tb{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;color:var(--muted);font-size:11px;font-weight:700;min-height:54px;border-radius:20px}
 .nav .tb svg{width:24px;height:24px}
 .nav .tb.on{color:var(--accent)}
 .nav .plus{flex:none;width:58px;height:58px;margin:-22px 4px 0;border:0;border-radius:50%;background:linear-gradient(145deg,var(--plus-a),var(--plus-b));color:var(--plus-ink);display:grid;place-items:center;box-shadow:0 10px 24px var(--plus-shadow)}
@@ -340,6 +340,30 @@ textarea.in{min-height:84px;resize:vertical}
 :root{--goalc:#1E6FD9}
 [data-skin="ink"]{--goalc:#5AA9FF}
 [data-skin="sky"]{--goalc:#E5530F}
+.trstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.trstats b{display:block;font-size:26px;line-height:1.1}.trstats span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.trrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.trgo{flex:1;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;min-height:60px}
+.trgo b{display:block;font-size:17px}.trgo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.trhist{display:block;width:100%;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:12px 14px;margin-top:8px;color:var(--ink);font:inherit}
+.trhist small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.trtimes{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-weight:600}
+.trtimes b{font-size:22px;font-variant-numeric:tabular-nums}
+.trexh{display:flex;align-items:center;justify-content:space-between;gap:8px}.trexh h3{margin:0;font-size:18px}
+.srow{display:grid;grid-template-columns:24px 1fr 1fr 52px;gap:8px;align-items:center;margin-top:8px}
+.srow .sn{font-weight:700;color:var(--muted);text-align:center}
+.srow .in{text-align:center;font-weight:700;font-size:18px;padding:8px 4px;min-height:48px}
+.srow.done .in{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.chk{width:52px;height:48px;border:0;border-radius:14px;background:var(--surface2);color:var(--muted);display:grid;place-items:center}
+.chk.on{background:var(--accent);color:var(--accent-ink)}
+.chk svg{width:24px;height:24px}
+.restbar{position:sticky;top:8px;z-index:4;display:flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:8px 8px 8px 16px;margin-top:10px;box-shadow:var(--shadow-lg)}
+.restbar[hidden]{display:none}
+.restbar span{flex:1;font-weight:700}.restbar b{font-size:20px;font-variant-numeric:tabular-nums}
+.restbar button{border:0;border-radius:12px;background:rgba(127,127,127,.28);color:inherit;font-weight:700;padding:8px 10px;min-height:40px}
+#trbn{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;z-index:4}
+#trbn[hidden]{display:none}
+.spark{width:100%;height:90px;display:block;margin:6px 0}
 a{color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -351,11 +375,13 @@ a{color:var(--accent);font-weight:700}
   <button class="tb" data-act="tab" data-t="menu" id="tab-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Menu</button>
   <button class="plus" data-act="add" id="plus" aria-label="Přidat jídlo mimo plán"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="tb" data-act="tab" data-t="week" id="tab-week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Přehled</button>
+  <button class="tb" data-act="tab" data-t="train" id="tab-train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Trénink</button>
   <button class="tb" data-act="tab" data-t="ai" id="tab-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H10l-5 4z"/></svg>Poradna</button>
 </nav>
 
 <div class="overlay" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
+<div id="trbn" hidden></div>
 
 <script>
 (function(){
@@ -460,6 +486,18 @@ function defMenus(){
 }
 const SKINS=[{id:'citrus',n:'Citrus'},{id:'ink',n:'Ink'},{id:'sky',n:'Sky'}];
 const DEF={ts:0,meals:[],modes:{},reports:{},rseen:'',set:false,water:8,notes:'',skin:'citrus',body:{sex:'m',age:30,h:175,w:75,act:1.3,tr:3,goal:'maint'}};
+function normTrain(t){
+  t=(t&&typeof t==='object')?t:{};
+  const nn=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:'';};
+  const sets=a=>(Array.isArray(a)?a:[]).slice(0,30).filter(Boolean).map(s=>({w:nn(s.w),r:nn(s.r),d:!!s.d}));
+  const exs=a=>(Array.isArray(a)?a:[]).slice(0,40).filter(x=>x&&x.n).map(x=>({n:String(x.n).slice(0,60),sets:sets(x.sets)}));
+  const o={tpls:[],logs:[],act:null,rest:90};
+  o.tpls=(Array.isArray(t.tpls)?t.tpls:[]).slice(0,30).filter(x=>x&&x.name&&Array.isArray(x.ex)).map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,40),ex:x.ex.slice(0,40).filter(e=>e&&e.n).map(e=>({n:String(e.n).slice(0,60),k:clamp(Math.round(+e.k)||3,1,12)}))}));
+  o.logs=(Array.isArray(t.logs)?t.logs:[]).slice(0,500).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>({id:String(x.id||uid()),date:x.date,name:String(x.name||'Trénink').slice(0,40),t0:+x.t0||0,t1:+x.t1||0,ex:exs(x.ex)}));
+  if(t.act&&typeof t.act==='object'&&Array.isArray(t.act.ex))o.act={id:String(t.act.id||uid()),name:String(t.act.name||'Trénink').slice(0,40),t0:+t.act.t0||Date.now(),ex:exs(t.act.ex),rest:(t.act.rest&&+t.act.rest.end>0)?{end:+t.act.rest.end,dur:+t.act.rest.dur||90}:null};
+  if([60,90,120,180,240].indexOf(+t.rest)>=0)o.rest=+t.rest;
+  return o;
+}
 function mergeProfile(p){
   const o=clone(DEF);
   if(p&&typeof p==='object'){
@@ -476,6 +514,7 @@ function mergeProfile(p){
     if(p.goals&&p.goals.trening&&p.goals.netrening)o.goals={trening:clone(p.goals.trening),netrening:clone(p.goals.netrening)};
     if(p.menus&&typeof p.menus==='object')o.menus={trening:p.menus.trening||[],netrening:p.menus.netrening||[]};
   }
+  o.train=normTrain(p&&typeof p==='object'?p.train:null);
   if(!o.goals)o.goals=calcGoals(o.body,o.modes);
   if(!o.menus)o.menus=defMenus();
   return o;
@@ -649,9 +688,9 @@ function ctxText(){
   return `Uživatel: ${b.sex==='z'?'žena':'muž'}, ${b.age} let, ${b.h} cm, ${b.w} kg, trénuje ${b.tr}× týdně, cíl ${goal?goal.n:'udržet'} (režim: přebytek ${Math.round(mm.pct*1000)/10} %, bílkoviny ${mm.pk} g/kg, tuky ${mm.fk} g/kg).${P.notes?' Preference a omezení: '+P.notes+'.':''}
 Dnes: ${d.type?typeName(d.type)+' den':'typ dne nezvolen'}. Cíl ${g.kcal} kcal, bílkoviny ${g.p} g, sacharidy ${g.c} g, tuky ${g.f} g.
 Snědeno: ${Math.round(t.kcal)} kcal, B ${Math.round(t.p)} g, S ${Math.round(t.c)} g, T ${Math.round(t.f)} g. Zbývá ${Math.round(g.kcal-t.kcal)} kcal.
-Snědené položky: ${done}. Ještě v plánu: ${todo}.`;
+Snědené položky: ${done}. Ještě v plánu: ${todo}.${trCtx()}`;
 }
-const CHAT_SYS='Jsi výživový poradce v aplikaci Můj talíř. Odpovídej česky, stručně (do cca 120 slov), prakticky a konkrétně podle čísel uživatele níže. Nejsi lékař: u zdravotních potíží, těhotenství, poruch příjmu potravy nebo extrémních diet doporuč konzultaci s lékařem nebo nutričním terapeutem. Nedoporučuj hladovění ani extrémní omezování. Nevyčítej; u nezdravého jídla poraď, jak ho zasadit do dne. Když uživatel chce sestavit, upravit nebo přeskládat menu (jídelníček), napiš krátký komentář a NA KONCI přidej přesně jeden blok ve tvaru ```menu\n{"type":"trening|netrening","items":[{"meal":"snidane|obed|vecere|svaciny","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo}]}\n``` s CELÝM navrhovaným menu (ne jen se změnami). Pole type vyplň, když uživatel mluví o konkrétním typu dne, jinak ho vynech. Blok přidávej jen u konkrétního návrhu menu, ne u obecných rad. Nikdy netvrď, že jsi menu uložil: uživatel to potvrdí tlačítkem pod návrhem. Když uživatel výslovně chce něco v aplikaci smazat nebo změnit (smazat položku nebo celé menu, vyčistit dnešní plán, změnit typ dne nebo cíle), napiš jednou větou, co se stane, a NA KONEC přidej blok ```akce\n{"actions":[...]}\n``` kde každá akce je jedna z: {"op":"clear_menu","type":"trening|netrening"}, {"op":"remove_menu_item","type":"trening|netrening","name":"název"}, {"op":"remove_day_item","name":"název"}, {"op":"clear_day_plan"}, {"op":"set_day_type","type":"trening|netrening"}, {"op":"set_goals","type":"trening|netrening","kcal":číslo,"p":číslo,"c":číslo,"f":číslo}, {"op":"set_mode","mode":"cut|maint|lean|bulk","pct":číslo v procentech přebytku nebo deficitu (např. 12 nebo -15),"pk":g bílkovin na kg (1,2 až 3),"fk":g tuků na kg (0,5 až 1,5)} (změní parametry režimu; pokud jde o aktuální cíl uživatele, kalorie a makra se z nich hned přepočítají, takže set_goals k tomu nepřidávej; pole, která neměníš, vynech), {"op":"log_food","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo,"fi":číslo,"su":číslo,"meal":"snidane|obed|vecere|svaciny|mimo","eaten":true|false} (zapíše jídlo do dnešního dne; eaten true = už snědeno, false = jen naplánováno; meal mimo = nezdravé nebo nenaplánované jídlo mimo jídla dne; kalorie, makra, vlákninu fi a cukry celkem su v gramech odhadni pro uvedené množství). Když se bavíte o konkrétním jídle a uživatel řekne, že to snědl, sní nebo si to chce zapsat, rovnou přidej akci log_food (u zjevně nezdravého nebo nenaplánovaného jídla meal mimo) a nepřeptávej se na množství, pokud ho zná nebo ho jde rozumně odhadnout. Blok akce přidej jen na výslovnou žádost uživatele nebo když chce jídlo zapsat a nikdy netvrď, že je hotovo: provede se až po potvrzení tlačítkem. Názvy potravin ber přednostně z tohoto seznamu: '+FOODS.map(x=>x.n).join(', ')+'.';
+const CHAT_SYS='Jsi výživový poradce v aplikaci Můj talíř. Odpovídej česky, stručně (do cca 120 slov), prakticky a konkrétně podle čísel uživatele níže. Pokud kontext obsahuje data o tréninku (cviky, odhad maxima), propojuj je s jídlem a navrhuj konkrétní úpravy jídla nebo tréninku. Nejsi lékař: u zdravotních potíží, těhotenství, poruch příjmu potravy nebo extrémních diet doporuč konzultaci s lékařem nebo nutričním terapeutem. Nedoporučuj hladovění ani extrémní omezování. Nevyčítej; u nezdravého jídla poraď, jak ho zasadit do dne. Když uživatel chce sestavit, upravit nebo přeskládat menu (jídelníček), napiš krátký komentář a NA KONCI přidej přesně jeden blok ve tvaru ```menu\n{"type":"trening|netrening","items":[{"meal":"snidane|obed|vecere|svaciny","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo}]}\n``` s CELÝM navrhovaným menu (ne jen se změnami). Pole type vyplň, když uživatel mluví o konkrétním typu dne, jinak ho vynech. Blok přidávej jen u konkrétního návrhu menu, ne u obecných rad. Nikdy netvrď, že jsi menu uložil: uživatel to potvrdí tlačítkem pod návrhem. Když uživatel výslovně chce něco v aplikaci smazat nebo změnit (smazat položku nebo celé menu, vyčistit dnešní plán, změnit typ dne nebo cíle), napiš jednou větou, co se stane, a NA KONEC přidej blok ```akce\n{"actions":[...]}\n``` kde každá akce je jedna z: {"op":"clear_menu","type":"trening|netrening"}, {"op":"remove_menu_item","type":"trening|netrening","name":"název"}, {"op":"remove_day_item","name":"název"}, {"op":"clear_day_plan"}, {"op":"set_day_type","type":"trening|netrening"}, {"op":"set_goals","type":"trening|netrening","kcal":číslo,"p":číslo,"c":číslo,"f":číslo}, {"op":"set_mode","mode":"cut|maint|lean|bulk","pct":číslo v procentech přebytku nebo deficitu (např. 12 nebo -15),"pk":g bílkovin na kg (1,2 až 3),"fk":g tuků na kg (0,5 až 1,5)} (změní parametry režimu; pokud jde o aktuální cíl uživatele, kalorie a makra se z nich hned přepočítají, takže set_goals k tomu nepřidávej; pole, která neměníš, vynech), {"op":"log_food","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo,"fi":číslo,"su":číslo,"meal":"snidane|obed|vecere|svaciny|mimo","eaten":true|false} (zapíše jídlo do dnešního dne; eaten true = už snědeno, false = jen naplánováno; meal mimo = nezdravé nebo nenaplánované jídlo mimo jídla dne; kalorie, makra, vlákninu fi a cukry celkem su v gramech odhadni pro uvedené množství). Když se bavíte o konkrétním jídle a uživatel řekne, že to snědl, sní nebo si to chce zapsat, rovnou přidej akci log_food (u zjevně nezdravého nebo nenaplánovaného jídla meal mimo) a nepřeptávej se na množství, pokud ho zná nebo ho jde rozumně odhadnout. Blok akce přidej jen na výslovnou žádost uživatele nebo když chce jídlo zapsat a nikdy netvrď, že je hotovo: provede se až po potvrzení tlačítkem. Názvy potravin ber přednostně z tohoto seznamu: '+FOODS.map(x=>x.n).join(', ')+'.';
 function parseProposal(text){
   const m=text.match(/```(?:menu|json)?\s*(\{[\s\S]*?\})\s*```/);
   if(!m)return null;
@@ -1053,7 +1092,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 1 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 2 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -1091,8 +1130,9 @@ function applySkin(){document.documentElement.setAttribute('data-skin',S.profile
 function render(){
   applySkin();
   document.body.classList.toggle('locked-day',isLocked());
-  $('#view').innerHTML=S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='ai'?vAI():vSettings();
-  ['today','menu','week','ai'].forEach(t=>{const b=$('#tab-'+t);b.classList.toggle('on',S.tab===t);if(S.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $('#view').innerHTML=S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='ai'?vAI():vSettings();
+  ['today','menu','week','train','ai'].forEach(t=>{const b=$('#tab-'+t);b.classList.toggle('on',S.tab===t);if(S.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  trAfter();
 }
 
 /* ---------- sheet ---------- */
@@ -1162,6 +1202,7 @@ function photoListHTML(){
 }
 function renderSheet(){
   const p=$('#panel');let h='';
+  if(String(SH.view||'').indexOf('tr_')===0){p.innerHTML=trSheet();if(SH.view==='tr_pick')setTimeout(()=>{const q=$('#trq');if(q)q.focus();},60);return;}
   if(SH.view==='add'&&SH.tab==='search')syncUserFoods();
   if(SH.view==='add'){
     const rec=SH.recents,tplName=SH.tpl?typeName(SH.tpl).toLowerCase()+' menu':'';
@@ -1373,7 +1414,7 @@ const ACT={
     let j;try{j=JSON.parse(ta.value.trim());}catch(e){st.textContent='Text není platná záloha.';return;}
     if(!j||j.app!=='moj-talir'||!j.profile||typeof j.profile!=='object'||!j.days||typeof j.days!=='object'){st.textContent='Text není záloha aplikace Můj talíř.';return;}
     const keys=Object.keys(j.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
-    S.profile=mergeProfile(j.profile);if(j.profile.set)S.profile.set=true;
+    const keepT=S.profile.train;S.profile=mergeProfile(j.profile);if(!j.profile.train)S.profile.train=keepT;if(j.profile.set)S.profile.set=true;
     keys.forEach(k=>{S.days[k]=normDay(j.days[k]);});
     persist('profile');keys.forEach(k=>persist('d'+k));
     closeSheet();render();toast('Záloha načtena: '+keys.length+' dnů.');
@@ -1409,7 +1450,7 @@ const ACT={
   menut(t){S.menuT=t.dataset.t;render();},
   fsend(){const i=$('#fin'),v=i?i.value.trim():'';if(!v||fBusy)return;i.value='';sendFood(v);},
   fdoact(t){const m=FCHAT[+t.dataset.i];if(!m||!m.actions||m.actions.done)return;m.actions.done=true;const l=m.actions.list;closeSheet();FCHAT=[];runActions(l);},
-  add(t){if(!t.dataset.tpl&&S.tab!=='today'){S.tab='today';render();window.scrollTo(0,0);}FCHAT=[];openSheet({view:'add',tab:(SAMPLE&&!t.dataset.tpl)?'ai':'search',meal:t.dataset.meal||(t.dataset.tpl?autoMeal():'mimo'),q:'',recents:recents(),tpl:t.dataset.tpl||null,eaten:!t.dataset.meal||t.dataset.meal==='mimo'});},
+  add(t){if(S.tab==='train'&&!t.dataset.tpl){if(!TR().act)ACT.trempty();ACT.trexadd();return;}if(!t.dataset.tpl&&S.tab!=='today'){S.tab='today';render();window.scrollTo(0,0);}FCHAT=[];openSheet({view:'add',tab:(SAMPLE&&!t.dataset.tpl)?'ai':'search',meal:t.dataset.meal||(t.dataset.tpl?autoMeal():'mimo'),q:'',recents:recents(),tpl:t.dataset.tpl||null,eaten:!t.dataset.meal||t.dataset.meal==='mimo'});},
   close(){closeSheet();},
   stab(t){SH.tab=t.dataset.t;SH.photo=null;renderSheet();},
   eaten(t){SH.eaten=t.dataset.v==='1';document.querySelectorAll('#panel .chip[data-act="eaten"]').forEach(c=>{const on=(c.dataset.v==='1')===SH.eaten;c.classList.toggle('on',on);c.setAttribute('aria-checked',on);});},
@@ -1612,6 +1653,178 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='fin'){e.preventDefault();ACT.fsend();return;}
   if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='cin'){e.preventDefault();const f=$('#chatform');if(f)f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}
 });
+
+/* ---------- trénink ---------- */
+const EXDB=[['Bench press','Hrudník'],['Bench press na šikmé lavici','Hrudník'],['Tlaky s jednoručkami','Hrudník'],['Rozpažky','Hrudník'],['Kliky','Hrudník'],['Tlak na hrudník (stroj)','Hrudník'],['Dipy','Hrudník'],
+['Mrtvý tah','Záda'],['Přítahy v předklonu','Záda'],['Shyby','Záda'],['Stahování horní kladky','Záda'],['Přitahování spodní kladky','Záda'],['Přítahy jednoručky','Záda'],['Hyperextenze','Záda'],
+['Dřep','Nohy'],['Přední dřep','Nohy'],['Leg press','Nohy'],['Rumunský mrtvý tah','Nohy'],['Bulharský dřep','Nohy'],['Výpady','Nohy'],['Předkopávání','Nohy'],['Zakopávání','Nohy'],['Výpony','Nohy'],['Hip thrust','Nohy'],
+['Tlak nad hlavu','Ramena'],['Tlak s jednoručkami v sedě','Ramena'],['Upažování','Ramena'],['Rozpažování v předklonu','Ramena'],['Face pull','Ramena'],['Shrugy','Ramena'],
+['Biceps s činkou','Paže'],['Kladivové bicepsy','Paže'],['Biceps na kladce','Paže'],['Triceps stahování','Paže'],['Francouzský tlak','Paže'],['Triceps nad hlavou','Paže'],
+['Plank','Střed těla'],['Zkracovačky','Střed těla'],['Zvedání nohou ve visu','Střed těla']];
+const TR=()=>S.profile.train;
+const fk=v=>String(v).replace('.',',');
+const cv=n=>n+' '+(n===1?'cvik':n<5?'cviky':'cviků');
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const e1=(w,r)=>(r>0&&w>0)?(r===1?w:w*(1+r/30)):0;
+const trDate=k=>{const a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'});};
+const emptySet=()=>({w:'',r:'',d:false});
+function lastOf(n){const L=TR().logs;for(let i=0;i<L.length;i++){const x=L[i].ex.find(e=>e.n===n);if(x&&x.sets.length)return x.sets;}return null;}
+function bestE(n){let b=0;TR().logs.forEach(l=>l.ex.forEach(x=>{if(x.n===n)x.sets.forEach(s=>{b=Math.max(b,e1(s.w,s.r));});}));return b;}
+const volOf=sets=>sets.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0);
+function newAct(name,ex){return{id:uid(),name:name||'Trénink',t0:Date.now(),ex:ex,rest:null};}
+function trKcal(k){const d=S.days[k];if(!d)return 0;return Math.round(totals(d).kcal);}
+let AC=null,WL=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();}catch(e){}}
+function beep(){try{if(AC){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=0.18;o.start();o.stop(AC.currentTime+0.3);}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
+function wake(){try{if(!navigator.wakeLock||WL)return;navigator.wakeLock.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null;});}).catch(()=>{});}catch(e){}}
+function trAfter(){
+  const a=TR().act,b=$('#trbn');
+  if(b){if(a&&S.tab!=='train'){b.hidden=false;b.innerHTML='<button class="btn" style="width:100%" data-act="tab" data-t="train">Běží trénink: '+esc(a.name)+' · pokračovat</button>';}else b.hidden=true;}
+  if(a&&S.tab==='train')wake();
+}
+const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function vTrain(){
+  const T=TR();
+  if(T.act)return vTrainAct(T.act);
+  const cut=addDays(todayKey(),-6),wk=T.logs.filter(l=>l.date>=cut);
+  const wsets=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0),wvol=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+volOf(x.sets),0),0);
+  const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="trstart" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)} · ${esc(t.ex.slice(0,3).map(x=>x.n).join(', '))}${t.ex.length>3?'…':''}</small></button><button class="iconbtn" data-act="trtpldel" data-id="${esc(t.id)}" aria-label="Smazat šablonu ${esc(t.name)}">${ICX}</button></div>`).join('');
+  const hist=T.logs.slice(0,10).map(l=>{const n=l.ex.reduce((a,x)=>a+x.sets.length,0),v=l.ex.reduce((a,x)=>a+volOf(x.sets),0),kc=trKcal(l.date),dur=(l.t1>l.t0)?Math.round((l.t1-l.t0)/60000):0;
+    return `<button class="trhist" data-act="trlog" data-id="${esc(l.id)}"><b>${esc(l.name)}</b> <span class="sub" style="margin:0">· ${esc(trDate(l.date))}</span><small>${cv(l.ex.length)} · ${n} sérií · ${fmt(v)} kg${dur?' · '+dur+' min':''}${kc?' · jídlo ten den '+fmt(kc)+' kcal':''}</small></button>`;}).join('');
+  return `${pagehead('Trénink')}
+  <section class="card"><div class="trstats"><div><b>${wk.length}</b><span>tréninků za 7 dní</span></div><div><b>${wsets}</b><span>sérií</span></div><div><b>${fmt1(wvol/1000)}</b><span>tun objemu</span></div></div>
+  <button class="btn" style="width:100%;margin-top:14px" data-act="trempty">Začít trénink</button></section>
+  <div class="lab" style="margin-top:18px">Šablony</div>${tp||'<p class="sub">Šablonu uložíš během tréninku tlačítkem „Uložit jako šablonu“.</p>'}
+  ${T.logs.length?`<div class="lab" style="margin-top:18px">Poslední tréninky</div>${hist}<button class="btn ghost" style="width:100%;margin-top:12px" data-act="trexlist">Progres cviků</button>`:''}`;
+}
+function vTrainAct(a){
+  const T=TR();
+  const ex=a.ex.map((x,ei)=>{
+    const last=lastOf(x.n);
+    const hint=last?'Minule: '+last.map(s=>fk(s.w)+'×'+s.r).join(' · '):'Zatím bez historie';
+    const rows=x.sets.map((s,si)=>{
+      const ph=last&&(last[si]||last[last.length-1])||null;
+      return `<div class="srow${s.d?' done':''}"><span class="sn">${si+1}</span><input class="in" inputmode="decimal" data-tr="w" data-e="${ei}" data-s="${si}" value="${s.w===''?'':esc(fk(s.w))}" placeholder="${ph?esc(fk(ph.w)):'kg'}" aria-label="Váha, série ${si+1}"><input class="in" inputmode="numeric" data-tr="r" data-e="${ei}" data-s="${si}" value="${s.r===''?'':esc(fk(s.r))}" placeholder="${ph?ph.r:'opak.'}" aria-label="Opakování, série ${si+1}"><button class="chk${s.d?' on':''}" data-act="trset" data-e="${ei}" data-s="${si}" aria-label="Série ${si+1} hotová">${ICK}</button></div>`;}).join('');
+    return `<section class="card"><div class="trexh"><h3>${esc(x.n)}</h3><button class="iconbtn" data-act="trexdel" data-e="${ei}" aria-label="Odebrat cvik ${esc(x.n)}">${ICX}</button></div><p class="sub" style="margin:2px 0 4px">${esc(hint)}</p>${rows}<div class="actions"><button class="btn ghost" data-act="trsetadd" data-e="${ei}">+ Série</button><button class="btn ghost" data-act="trsetdel" data-e="${ei}">− Série</button></div></section>`;
+  }).join('');
+  const left=a.rest?Math.ceil((a.rest.end-Date.now())/1000):0;
+  return `${pagehead('Trénink')}
+  <section class="card"><input class="in" data-tr="name" value="${esc(a.name)}" aria-label="Název tréninku" maxlength="40"><div class="trtimes"><span>Čas <b id="trtime">${mmss((Date.now()-a.t0)/1000)}</b></span><button class="chip" data-act="trrestdur">Pauza ${T.rest} s</button></div></section>
+  <div class="restbar" id="trrest"${(a.rest&&left>0)?'':' hidden'}><span>Pauza <b id="trrt">${mmss(left)}</b></span><button data-act="trrest" data-d="-15">−15</button><button data-act="trrest" data-d="15">+15</button><button data-act="trrestoff">Dost</button></div>
+  ${ex||'<section class="card"><p class="sub" style="margin:0">Přidej první cvik tlačítkem níže nebo plusem dole.</p></section>'}
+  <button class="btn ghost" style="width:100%;margin-top:12px" data-act="trexadd">+ Přidat cvik</button>
+  <button class="btn" style="width:100%;margin-top:12px" data-act="trfinish">Dokončit trénink</button>
+  <div class="actions"><button class="btn ghost" data-act="trtplask">Uložit jako šablonu</button><button class="btn ghost" data-act="trdiscardask">Zahodit</button></div>`;
+}
+function trResults(q){
+  const t=plain(q.trim()),names=[];
+  TR().logs.forEach(l=>l.ex.forEach(x=>{if(!names.includes(x.n))names.push(x.n);}));
+  const all=EXDB.map(x=>({n:x[0],g:x[1]})),own=names.filter(n=>!all.some(x=>x.n===n)).map(n=>({n:n,g:'Vlastní'}));
+  let list;
+  if(!t){const rec=names.slice(0,6);list=rec.map(n=>({n:n,g:'Naposledy'})).concat(all.concat(own).filter(x=>!rec.includes(x.n)));}
+  else list=all.concat(own).filter(x=>{const p=plain(x.n);return t.split(/\s+/).every(w=>p.includes(w));});
+  const rows=list.map(x=>`<li><button class="row" data-act="trpick" data-n="${esc(x.n)}"><span class="rt"><span class="rn">${esc(x.n)}</span><small>${esc(x.g)}</small></span></button></li>`).join('');
+  const custom=(t&&!list.some(x=>plain(x.n)===t))?`<button class="btn" style="width:100%;margin:12px 0" data-act="trpick" data-n="${esc(q.trim())}">Přidat vlastní: ${esc(q.trim())}</button>`:'';
+  return `<ul class="res">${rows}</ul>`+custom;
+}
+function spark(vals){
+  if(vals.length<2)return '<p class="sub">Graf se ukáže po dvou trénincích.</p>';
+  const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),W=300,H=80,pad=8,sp=(mx-mn)||1;
+  const pts=vals.map((v,i)=>[pad+i*(W-2*pad)/(vals.length-1),H-pad-(v-mn)/sp*(H-2*pad)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj odhadu maxima"><polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--accent)"/>`).join('')}</svg>`;
+}
+const setsTxt=sets=>sets.map(s=>fk(s.w)+'×'+s.r).join(' · ');
+function trSheet(){
+  const T=TR(),v=SH.view;
+  if(v==='tr_pick')return head('Přidat cvik')+`<input class="in" id="trq" autocomplete="off" placeholder="Hledej cvik nebo napiš vlastní" value="${esc(SH.q||'')}" style="margin-bottom:10px"><div id="trres">${trResults(SH.q||'')}</div>`;
+  if(v==='tr_tpl'){const a=T.act;return head('Uložit jako šablonu')+`<label class="field"><span>Název šablony</span><input class="in" id="trtn" value="${esc(a?a.name:'')}" maxlength="40"></label><button class="btn" style="width:100%" data-act="trtplok">Uložit</button>`;}
+  if(v==='tr_disc')return head('Zahodit trénink?')+`<p class="sub">Rozpracovaný trénink se smaže a nezapíše do historie.</p><div class="actions"><button class="btn ghost" data-act="close">Zpět</button><button class="btn danger" data-act="trdiscardok">Zahodit</button></div>`;
+  if(v==='tr_done'){const s=SH.sum;return head('Trénink uložen')+`<p class="sub">${esc(s.name)}: ${s.min} min · ${s.sets} sérií · ${fmt(s.vol)} kg objem.</p>${s.prs.length?`<div class="lab">Nové rekordy (odhad maxima)</div><ul class="res">${s.prs.map(p=>`<li class="pitem"><span class="pn">${esc(p.n)}<small>${fmt(p.to)} kg, dřív ${fmt(p.from)} kg</small></span></li>`).join('')}</ul>`:''}<button class="btn" style="width:100%;margin-top:12px" data-act="close">Hotovo</button>`;}
+  if(v==='tr_log'){const l=T.logs.find(x=>x.id===SH.id);if(!l)return head('Trénink')+'<p class="sub">Trénink už neexistuje.</p>';const kc=trKcal(l.date),dd=S.days[l.date],tt=dd?totals(dd):null;
+    return head(l.name)+`<p class="sub">${esc(trDate(l.date))}${kc?` · jídlo ten den: ${fmt(kc)} kcal, bílkoviny ${fmt(tt.p)} g`:''}</p><ul class="res">${l.ex.map(x=>`<li class="pitem"><span class="pn">${esc(x.n)}<small>${esc(setsTxt(x.sets))}</small></span></li>`).join('')}</ul><div class="actions"><button class="btn" data-act="trrepeat" data-id="${esc(l.id)}">Opakovat</button><button class="btn danger" data-act="trlogdel" data-id="${esc(l.id)}">Smazat</button></div>`;}
+  if(v==='tr_exlist'){const m={};T.logs.forEach(l=>l.ex.forEach(x=>{const o=m[x.n]||(m[x.n]={n:x.n,c:0,b:0,d:l.date});o.c++;x.sets.forEach(s=>{o.b=Math.max(o.b,e1(s.w,s.r));});if(l.date>o.d)o.d=l.date;}));
+    const list=Object.keys(m).map(k=>m[k]).sort((a,b)=>b.d.localeCompare(a.d));
+    return head('Progres cviků')+(list.length?`<ul class="res">${list.map(o=>`<li><button class="row" data-act="trexd" data-n="${esc(o.n)}"><span class="rt"><span class="rn">${esc(o.n)}</span><small>${o.c}× · naposledy ${esc(trDate(o.d))}</small></span><span class="rk">${o.b?fmt(o.b):'–'} <span>kg</span></span></button></li>`).join('')}</ul><p class="sub" style="margin-top:8px">Číslo vpravo je odhad nejlepšího maxima na jedno opakování (Epley).</p>`:'<p class="sub">Zatím nic.</p>');}
+  if(v==='tr_exd'){const n=SH.n,ses=T.logs.filter(l=>l.ex.some(x=>x.n===n)).slice().reverse().map(l=>{const x=l.ex.find(e=>e.n===n);return{d:l.date,sets:x.sets,b:Math.max.apply(null,[0].concat(x.sets.map(s=>e1(s.w,s.r))))};});
+    const vals=ses.map(s=>s.b).filter(b=>b>0).slice(-20),best=Math.max.apply(null,[0].concat(vals));
+    const ch=vals.length>1?vals[vals.length-1]-vals[0]:0;
+    return head(n)+`<p class="sub">Nejlepší odhad maxima: <b>${best?fmt(best)+' kg':'–'}</b>${vals.length>1?` · od prvního zápisu ${ch>=0?'+':'−'}${fmt(Math.abs(ch))} kg`:''}</p>${spark(vals)}<div class="lab" style="margin-top:8px">Poslední tréninky</div><ul class="res">${ses.slice(-8).reverse().map(s=>`<li class="pitem"><span class="pn">${esc(trDate(s.d))}<small>${esc(setsTxt(s.sets))}</small></span></li>`).join('')}</ul>`;}
+  return '';
+}
+function trCtx(){
+  const L=TR().logs;if(!L.length)return '';
+  const rec=L.filter(l=>l.date>=addDays(todayKey(),-28));
+  if(!rec.length)return '\nTrénink: za posledních 28 dní žádný zapsaný.';
+  const m={};rec.slice().reverse().forEach(l=>l.ex.forEach(x=>{const b=Math.max.apply(null,[0].concat(x.sets.map(s=>e1(s.w,s.r))));if(b)(m[x.n]=m[x.n]||[]).push(b);}));
+  const lines=Object.keys(m).sort((a,b)=>m[b].length-m[a].length).slice(0,8).map(n=>{const a=m[n];return n+': odhad maxima '+Math.round(a[0])+' → '+Math.round(a[a.length-1])+' kg ('+a.length+'×)';});
+  return '\nTrénink za posledních 28 dní: '+rec.length+' tréninků (asi '+(Math.round(rec.length/4*10)/10)+'× týdně). Poslední: '+rec[0].name+' '+rec[0].date+'. Vývoj cviků: '+lines.join('; ')+'.';
+}
+Object.assign(ACT,{
+  trempty(){const T=TR();if(!T.act){T.act=newAct('Trénink',[]);persist('profile');}S.tab='train';render();window.scrollTo(0,0);},
+  trstart(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const p=T.tpls.find(x=>x.id===t.dataset.id);if(!p)return;T.act=newAct(p.name,p.ex.map(e=>({n:e.n,sets:Array.from({length:e.k},emptySet)})));persist('profile');render();window.scrollTo(0,0);},
+  trrepeat(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const l=T.logs.find(x=>x.id===t.dataset.id);if(!l)return;T.act=newAct(l.name,l.ex.map(e=>({n:e.n,sets:Array.from({length:e.sets.length},emptySet)})));closeSheet();S.tab='train';persist('profile');render();window.scrollTo(0,0);},
+  trset(t){
+    const a=TR().act;if(!a)return;const x=a.ex[+t.dataset.e],s=x&&x.sets[+t.dataset.s];if(!s)return;
+    if(s.d){s.d=false;persist('profile');render();return;}
+    const last=lastOf(x.n),ph=last&&(last[+t.dataset.s]||last[last.length-1]);
+    if(s.r===''&&ph)s.r=ph.r;
+    if(s.w===''&&ph)s.w=ph.w;
+    if(s.w==='')s.w=0;
+    if(!(s.r>0)){toast('Doplň počet opakování.');return;}
+    s.d=true;a.rest={end:Date.now()+TR().rest*1000,dur:TR().rest};unlockAudio();persist('profile');render();
+  },
+  trsetadd(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;const p=x.sets[x.sets.length-1];x.sets.push({w:p?p.w:'',r:p?p.r:'',d:false});persist('profile');render();},
+  trsetdel(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x||!x.sets.length)return;x.sets.pop();persist('profile');render();},
+  trexdel(t){const a=TR().act,i=+t.dataset.e,g=a&&a.ex.splice(i,1)[0];if(!g)return;persist('profile');render();toast('Cvik odebrán: '+g.n,()=>{a.ex.splice(Math.min(i,a.ex.length),0,g);persist('profile');render();});},
+  trexadd(){if(!TR().act)return;openSheet({view:'tr_pick',q:''});},
+  trpick(t){const a=TR().act,n=String(t.dataset.n||'').trim().slice(0,60);if(!a||!n)return;if(a.ex.some(x=>x.n===n)){closeSheet();toast('Tenhle cvik už v tréninku máš.');return;}a.ex.push({n:n,sets:[emptySet(),emptySet(),emptySet()]});persist('profile');closeSheet();render();window.scrollTo(0,document.body.scrollHeight);},
+  trrest(t){const a=TR().act;if(!a||!a.rest)return;a.rest.end+=(+t.dataset.d)*1000;persist('profile');render();},
+  trrestoff(){const a=TR().act;if(!a)return;a.rest=null;persist('profile');render();},
+  trrestdur(){const T=TR(),o=[60,90,120,180,240],i=o.indexOf(T.rest);T.rest=o[(i+1)%o.length];persist('profile');render();},
+  trtplask(){const a=TR().act;if(!a)return;if(!a.ex.length){toast('Přidej aspoň jeden cvik.');return;}openSheet({view:'tr_tpl'});},
+  trtplok(){
+    const a=TR().act,i=$('#trtn');if(!a||!i)return;const name=i.value.trim().slice(0,40);if(!name){i.focus();return;}
+    const ex=a.ex.filter(x=>x.sets.length).map(x=>({n:x.n,k:x.sets.length})),T=TR(),k=T.tpls.findIndex(p=>p.name===name);
+    if(k>=0)T.tpls[k].ex=ex;else T.tpls.unshift({id:uid(),name:name,ex:ex});
+    persist('profile');closeSheet();toast('Šablona uložena: '+name);
+  },
+  trtpldel(t){const T=TR(),i=T.tpls.findIndex(x=>x.id===t.dataset.id);if(i<0)return;const g=T.tpls.splice(i,1)[0];persist('profile');render();toast('Šablona smazána: '+g.name,()=>{T.tpls.splice(Math.min(i,T.tpls.length),0,g);persist('profile');render();});},
+  trdiscardask(){openSheet({view:'tr_disc'});},
+  trdiscardok(){TR().act=null;persist('profile');closeSheet();render();toast('Trénink zahozen.');},
+  trfinish(){
+    const T=TR(),a=T.act;if(!a)return;
+    const ex=a.ex.map(x=>({n:x.n,sets:x.sets.filter(s=>s.d&&s.r>0).map(s=>({w:+s.w||0,r:+s.r}))})).filter(x=>x.sets.length);
+    if(!ex.length){toast('Zatím žádná hotová série. Zaškrtni je, nebo trénink zahoď.');return;}
+    const now=Date.now(),prs=[];
+    ex.forEach(x=>{const prev=bestE(x.n),cur=Math.max.apply(null,x.sets.map(s=>e1(s.w,s.r)));if(prev>0&&cur>prev+0.4)prs.push({n:x.n,from:prev,to:cur});});
+    const log={id:uid(),date:todayKey(),name:a.name||'Trénink',t0:a.t0,t1:now,ex:ex};
+    T.logs.unshift(log);if(T.logs.length>500)T.logs.length=500;T.act=null;persist('profile');
+    openSheet({view:'tr_done',sum:{name:log.name,min:Math.max(1,Math.round((now-a.t0)/60000)),sets:ex.reduce((s,x)=>s+x.sets.length,0),vol:ex.reduce((s,x)=>s+volOf(x.sets),0),prs:prs}});render();
+  },
+  trlog(t){openSheet({view:'tr_log',id:t.dataset.id});},
+  trlogdel(t){const T=TR(),i=T.logs.findIndex(x=>x.id===t.dataset.id);if(i<0)return;const g=T.logs.splice(i,1)[0];persist('profile');closeSheet();render();toast('Trénink smazán.',()=>{T.logs.splice(Math.min(i,T.logs.length),0,g);persist('profile');render();});},
+  trexlist(){openSheet({view:'tr_exlist'});},
+  trexd(t){openSheet({view:'tr_exd',n:t.dataset.n});}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t)return;
+  if(t.id==='trq'&&SH&&SH.view==='tr_pick'){SH.q=t.value;const r=$('#trres');if(r)r.innerHTML=trResults(t.value);return;}
+  if(!t.dataset||!t.dataset.tr)return;
+  const a=TR().act;if(!a)return;
+  if(t.dataset.tr==='name'){a.name=t.value.slice(0,40);}
+  else{const x=a.ex[+t.dataset.e],s=x&&x.sets[+t.dataset.s];if(!s)return;const raw=t.value.trim(),n=num(raw);if(raw===''){s[t.dataset.tr]='';}else if(isFinite(n)&&n>=0){s[t.dataset.tr]=n;}}
+  persist('profile');
+});
+setInterval(()=>{
+  const a=S.profile.train&&S.profile.train.act;if(!a||S.tab!=='train')return;
+  const el=$('#trtime');if(el)el.textContent=mmss((Date.now()-a.t0)/1000);
+  const bar=$('#trrest');
+  if(a.rest&&bar){const left=Math.ceil((a.rest.end-Date.now())/1000);
+    if(left<=0){a.rest=null;persist('profile');bar.hidden=true;if(left>-6)beep();}
+    else{const rt=$('#trrt');if(rt)rt.textContent=mmss(left);bar.hidden=false;}}
+},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const a=S.profile.train&&S.profile.train.act;if(a&&S.tab==='train')wake();}});
 
 /* ---------- start ---------- */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
