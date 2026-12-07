@@ -626,13 +626,14 @@ function maybeOnboard(){
   else if((S.profile.method||0)<3&&!migShown){migShown=true;const b=clone(S.profile.body);S.profile.goals=calcGoals(b);S.profile.method=3;persist();render();toast('Cíle přepočítány novou metodikou: trénink '+S.profile.goals.trening.kcal+' kcal');}
 }
 /* ---------- Gemini (vlastní klíč, ukládá se jen v tomto zařízení) ---------- */
-const GEM_KEY='moj-talir.gemini',GEM_DEF='gemini-3.1-flash-lite';
+const GEM_KEY='moj-talir.gemini',GEM_DEF='gemini-3.5-flash-lite',GEM_FALL=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash'];
 function gemCfg(){try{const o=JSON.parse(localStorage.getItem(GEM_KEY)||'{}');return{key:String(o.key||'').trim(),model:String(o.model||'').trim()||GEM_DEF};}catch(e){return{key:'',model:GEM_DEF};}}
 function gemSave(c){try{localStorage.setItem(GEM_KEY,JSON.stringify(c));}catch(e){}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b);});}
 function gemErr(status,body){
   const e=new Error('gemini '+status);e.status=status;body=String(body||'');
   e.code=status===429?'rate_limited':(status===401||status===403||(status===400&&/API key|API_KEY/i.test(body)))?'bad_key':status===404?'bad_model':'other';
+  try{const j=JSON.parse(body);e.msg=String((j&&j.error&&j.error.message)||'');}catch(x){e.msg='';}
   e.detail=body.slice(0,300);return e;
 }
 function gemText(j){
@@ -641,6 +642,11 @@ function gemText(j){
   return ps.filter(p=>p&&p.text&&!p.thought).map(p=>p.text).join('');
 }
 async function gemCall(cfg,body,onText){
+  const list=[cfg.model].concat(GEM_FALL.filter(m=>m!==cfg.model));let err;
+  for(const m of list){try{return await gemCall1(Object.assign({},cfg,{model:m}),body,onText);}catch(e){err=e;if(!(e&&e.code==='bad_model'))throw e;}}
+  throw err;
+}
+async function gemCall1(cfg,body,onText){
   const base='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model);
   const hdr={'Content-Type':'application/json','x-goog-api-key':cfg.key};
   const stream=!!onText&&typeof ReadableStream!=='undefined';
@@ -670,7 +676,7 @@ function makeSample(){
     msgs.forEach(m=>{const role=m.role==='assistant'?'model':'user',last=contents[contents.length-1];if(last&&last.role===role)last.parts.push({text:String(m.content||'')});else contents.push({role:role,parts:[{text:String(m.content||'')}]});});
     if(!contents.length||contents[contents.length-1].role!=='user')throw new Error('bad input');
     if(opts.images&&opts.images.length){const ps=[];for(const bl of opts.images)ps.push({inlineData:{mimeType:bl.type||'image/jpeg',data:await blobB64(bl)}});const u=contents[contents.length-1];u.parts=ps.concat(u.parts);}
-    const text=await gemCall(cfg,{contents:contents,generationConfig:{temperature:0.6}},opts.onText);
+    const text=await gemCall(cfg,{contents:contents,generationConfig:{}},opts.onText);
     return{text:text};
   };
   f.limits=async()=>({images:true});
@@ -690,7 +696,7 @@ function errMsg(e){
   if(e&&e.code==='blocked')return 'Gemini odpověď zablokoval. Zkus to jinak napsat.';
   if(e&&!e.code&&e.name==='TypeError')return 'Nepodařilo se spojit s Gemini. Zkontroluj připojení.';
   if(e&&(e.code==='not_granted'||e.code==='denied'))return 'AI není povolená. Povol ji při dotazu na souhlas.';
-  return 'AI teď neodpověděla. Zkus to prosím znovu.';
+  return 'AI teď neodpověděla'+(e&&e.status?' (chyba '+e.status+(e.msg?': '+e.msg.slice(0,140):'')+')':'')+'. Zkus to prosím znovu.';
 }
 function parseJSON(text){const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('json');return JSON.parse(text.slice(a,b+1));}
 function shrink(file,max){
@@ -1137,7 +1143,7 @@ function vSettings(){
   <section class="card">
     <div class="h2">AI poradce (Gemini)</div>
     <label class="field"><span>Klíč Gemini (uloží se jen v tomto zařízení)</span><input class="in" type="password" data-gk="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vlož klíč z aistudio.google.com/apikey" value="${esc(gemCfg().key)}"></label>
-    <label class="field"><span>Model</span><input class="in" data-gk="model" list="gmodels" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gemCfg().model)}"><datalist id="gmodels"><option value="gemini-3.1-flash-lite"><option value="gemini-3.5-flash"><option value="gemini-2.5-flash-lite"><option value="gemini-2.5-flash"></datalist></label>
+    <label class="field"><span>Model</span><input class="in" data-gk="model" list="gmodels" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gemCfg().model)}"><datalist id="gmodels"><option value="gemini-3.5-flash-lite"><option value="gemini-3.1-flash-lite"><option value="gemini-3.6-flash"><option value="gemini-3.8-flash"></datalist></label>
     <div class="actions" style="margin-top:0"><button class="btn" data-act="gtest">Vyzkoušet</button>${gemCfg().key?'<button class="btn ghost" data-act="gclear">Smazat klíč</button>':''}</div>
     <p class="note" id="gstat" style="margin:10px 0 0">${gemCfg().key?'Klíč je uložen.':'Bez klíče AI nefunguje, zbytek aplikace ano.'}</p>
     <p class="note" style="margin:6px 0 0">Klíč získáš zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. U bezplatného Gemini může Google odeslané texty a fotky využívat k vylepšování svých produktů.</p>
