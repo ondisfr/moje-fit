@@ -373,7 +373,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chipsc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chipsc::-webkit-scrollbar{display:none}
 .chipsc .chip{flex:none;min-height:36px;padding:6px 12px;font-size:13.5px}
-.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
+.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.tblw{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{font-weight:700;color:var(--muted);text-align:right;padding:4px 6px;font-size:11.5px}.ctab td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ctab th:first-child,.ctab td:first-child{text-align:left;font-weight:700;white-space:nowrap}.aitext{font-size:15px;line-height:1.45}.aitext p{margin:0 0 8px}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
 .trrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .trgo{flex:1;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;min-height:60px}
 .trgo b{display:block;font-size:17px}.trgo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -538,7 +538,7 @@ function defMenus(){
   };
 }
 const SKINS=[{id:'citrus',n:'Citrus'},{id:'ink',n:'Ink'},{id:'sky',n:'Sky'}];
-const DEF={ts:0,meals:[],modes:{},reports:{},rseen:'',set:false,water:8,notes:'',skin:'citrus',body:{sex:'m',age:30,h:175,w:75,act:1.3,tr:3,goal:'maint'}};
+const DEF={corr:null,ts:0,meals:[],modes:{},reports:{},rseen:'',set:false,water:8,notes:'',skin:'citrus',body:{sex:'m',age:30,h:175,w:75,act:1.3,tr:3,goal:'maint'}};
 function normTrain(t){
   t=(t&&typeof t==='object')?t:{};
   const nn=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:'';};
@@ -556,6 +556,7 @@ function mergeProfile(p){
   if(p&&typeof p==='object'){
     ['set','water','notes','skin','method','rseen'].forEach(k=>{if(p[k]!==undefined)o[k]=p[k];});
     o.reports=(p.reports&&typeof p.reports==='object')?clone(p.reports):{};
+    o.corr=(p.corr&&typeof p.corr.text==='string')?{ts:+p.corr.ts||0,text:String(p.corr.text).slice(0,6000)}:null;
     o.ts=+p.ts||0;
     o.meals=Array.isArray(p.meals)?p.meals.slice(0,60).filter(x=>x&&x.name&&Array.isArray(x.items)).map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,50),meal:MEALS.some(m=>m.id===x.meal)?x.meal:'snidane',items:x.items.slice(0,30).map(e=>clone(e))})):[];
     o.modes={};if(p.modes&&typeof p.modes==='object')GOALS.forEach(g=>{const c=cleanMode(g.id,p.modes[g.id]);if(Object.keys(c).length)o.modes[g.id]=c;});
@@ -1135,6 +1136,7 @@ function vWeek(){
   const wkReport=weeklyCard();
   return `
   ${pagehead('Přehled')}
+  <button class="trgo" style="width:100%;margin:8px 0 4px" data-act="corr"><b>Souvislosti jídla a tréninku</b><small>Jak spolu souvisí jídlo, síla, pocity a váha. Doporučení od AI.</small></button>
   ${wkReport}
   <section class="card"><div class="h2">Posledních 7 dní</div>${weekChart()}</section>
   ${nskip?`<p class="sub" style="margin:0 0 8px">Mimo statistiky: ${nskip} ${nskip===1?'den':nskip<5?'dny':'dní'} (cheat day nebo nemoc).</p>`:''}
@@ -1188,7 +1190,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 5 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 6 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -1227,7 +1229,7 @@ function applySkin(){document.documentElement.setAttribute('data-skin',S.profile
 function render(){
   applySkin();
   document.body.classList.toggle('locked-day',isLocked());
-  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='ttpl'?vTTpl():S.tab==='ttpled'?vTTplEd():S.tab==='tlib'?vTLib():S.tab==='ai'?vAI():vSettings();
+  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='corr'?vCorr():S.tab==='ttpl'?vTTpl():S.tab==='ttpled'?vTTplEd():S.tab==='tlib'?vTLib():S.tab==='ai'?vAI():vSettings();
   $('#navf').hidden=S.sec!=='food';$('#navt').hidden=S.sec!=='train';
   [['today','#tab-'],['menu','#tab-'],['week','#tab-'],['ai','#tab-'],['train','#tt-'],['ttpl','#tt-'],['tlib','#tt-'],['thist','#tt-']].forEach(a=>{const b=$(a[1]+a[0]);if(!b)return;const on=S.tab===a[0]||(a[0]==='thist'&&S.tab==='tprog')||(a[0]==='ttpl'&&S.tab==='ttpled');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   trAfter();
@@ -2047,7 +2049,7 @@ function fbSummary(){
   const av=en.length?Math.round(en.reduce((a,b)=>a+b,0)/en.length*10)/10:0;
   return `<section class="card"><div class="lab" style="margin:0 0 8px">Pocity za 14 dní</div>${n?`<div class="trstats"><div><b>${c.l}</b><span>lehké</span></div><div><b>${c.o}</b><span>akorát</span></div><div><b>${c.t}</b><span>těžké</span></div><div><b>${c.b}</b><span>bolí</span></div></div>`:''}${av?`<p class="sub" style="margin:10px 0 0">Průměrná energie v tréninku: ${String(av).replace('.',',')} z 5</p>`:''}${tips.length?`<ul class="tips" style="margin:8px 0 0">${tips.map(q=>`<li><span>${esc(q)}</span></li>`).join('')}</ul>`:''}</section>`;
 }
-function vTHist(){const L=TR().logs;return `${pagehead('Přehled',false)}${trSegs()}${fbSummary()}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
+function vTHist(){const L=TR().logs;return `${pagehead('Přehled',false)}${trSegs()}<button class="trgo" style="width:100%;margin:8px 0 4px" data-act="corr"><b>Souvislosti jídla a tréninku</b><small>Jak spolu souvisí jídlo, síla, pocity a váha. Doporučení od AI.</small></button>${fbSummary()}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
 function vTProg(){return `${pagehead('Přehled',false)}${trSegs()}${exListHTML()}`;}
 function vHome(){
   const T=TR(),a=T.act,d=getDay(todayKey()),t=totals(d),g=goalFor(d);
@@ -2088,6 +2090,72 @@ function vTTplEd(){
   <section class="card"><div class="lab" style="margin:0 0 4px">Cviky · série a opakování</div>${rows||'<p class="sub" style="margin:0">Zatím žádný cvik.</p>'}<button class="btn ghost" style="width:100%;margin-top:12px" data-act="tpladd">+ Přidat cvik</button></section>
   <button class="btn" style="width:100%;margin-top:12px" data-act="trstart" data-id="${esc(t.id)}">Spustit tento trénink</button>
   <div class="actions"><button class="btn ghost" data-act="tab" data-t="ttpl">Hotovo</button><button class="btn danger" data-act="tpldel">Smazat</button></div>`;
+}
+
+/* ---------- souvislosti jídlo × trénink ---------- */
+let CORRBUSY=false;
+function corrData(){
+  const T=TR(),today=todayKey(),keys=[];for(let i=27;i>=0;i--)keys.push(addDays(today,-i));
+  const logsBy={};T.logs.forEach(l=>{(logsBy[l.date]=logsBy[l.date]||[]).push(l);});
+  const info=k=>{const d=getDay(k),ok=d.entries.some(counted)&&!d.skip,t=ok?totals(d):null,g=goalFor(d);return{k:k,d:d,ok:ok,t:t,g:g,logs:logsBy[k]||[]};};
+  const D=keys.map(info);
+  const weeks=[0,1,2,3].map(w=>{const a=D.slice(28-7*(w+1),28-7*w),f=a.filter(x=>x.ok),av=h=>f.length?f.reduce((s,x)=>s+h(x),0)/f.length:0;
+    const ls=[].concat.apply([],a.map(x=>x.logs)),ws=a.filter(x=>x.d.weight!=null).map(x=>+x.d.weight);
+    return{w:w,from:a[0].k,to:a[6].k,fd:f.length,kcal:av(x=>x.t.kcal),goal:av(x=>x.g.kcal),p:av(x=>x.t.p),pg:av(x=>x.g.p),n:ls.length,sets:ls.reduce((s,l)=>s+l.ex.reduce((b,e)=>b+e.sets.length,0),0),vol:ls.reduce((s,l)=>s+l.ex.reduce((b,e)=>b+volOf(e.sets),0),0),wt:ws.length?ws.reduce((x,y)=>x+y,0)/ws.length:null,wn:ws.length};}).reverse();
+  const ins=[],need=[];
+  const tr=D.filter(x=>x.ok&&x.logs.length),rest=D.filter(x=>x.ok&&!x.logs.length);
+  if(tr.length>=3&&rest.length>=3){
+    const m=(a,h)=>a.reduce((s,x)=>s+h(x),0)/a.length,dk=Math.round(m(tr,x=>x.t.kcal)-m(rest,x=>x.t.kcal)),dp=Math.round(m(tr,x=>x.t.p)-m(rest,x=>x.t.p));
+    ins.push('V tréninkové dny jíš průměrně '+fmt(Math.round(m(tr,x=>x.t.kcal)))+' kcal a '+Math.round(m(tr,x=>x.t.p))+' g bílkovin, v dny odpočinku '+fmt(Math.round(m(rest,x=>x.t.kcal)))+' kcal a '+Math.round(m(rest,x=>x.t.p))+' g. '+(dk<150?'V tréninkové dny jíš skoro stejně nebo míň než v odpočinkové, a to je opačně, než by se hodilo.':'Rozdíl odpovídá tomu, že v den tréninku jíš víc.'));
+  }else need.push('Porovnání tréninkových a volných dnů: potřebuju aspoň 3 tréninkové a 3 volné dny se zapsaným jídlem.');
+  const fd=D.filter(x=>x.ok);
+  if(fd.length>=5){const hit=fd.filter(x=>x.t.p>=.9*x.g.p).length;ins.push('Bílkoviny (aspoň 90 % cíle) ses trefil '+hit+' z '+fd.length+' dnů ('+Math.round(hit/fd.length*100)+' %).'+(hit/fd.length<.6?' To je málo, pro svaly a regeneraci jsou bílkoviny nejdůležitější.':''));}
+  // předchozí den vs pocit
+  const pairs=[];T.logs.filter(l=>l.date>=keys[0]).forEach(l=>{const pv=info(addDays(l.date,-1));if(!pv.ok)return;const fs=l.ex.filter(x=>x.f);if(!fs.length&&!l.en)return;pairs.push({ate:pv.t.kcal/pv.g.kcal,pp:pv.t.p/pv.g.p,hard:fs.length?fs.filter(x=>x.f==='t'||x.f==='b').length/fs.length:null,en:l.en||null});});
+  const hi=pairs.filter(x=>x.ate>=.9),lo=pairs.filter(x=>x.ate<.9);
+  if(hi.length>=2&&lo.length>=2){
+    const hv=a=>{const q=a.filter(x=>x.hard!=null);return q.length?q.reduce((s,x)=>s+x.hard,0)/q.length:null;},ev=a=>{const q=a.filter(x=>x.en);return q.length?q.reduce((s,x)=>s+x.en,0)/q.length:null;};
+    const h1=hv(hi),h2=hv(lo),e1_=ev(hi),e2=ev(lo);
+    if(h1!=null&&h2!=null)ins.push('Když ses den před tréninkem najedl (aspoň 90 % cíle), bylo těžké '+Math.round(h1*100)+' % cviků, při menším jídle '+Math.round(h2*100)+' %.'+(h2>h1+.15?' Vypadá to, že málo jídla den předem ti trénink ztěžuje.':''));
+    if(e1_!=null&&e2!=null)ins.push('Energie v tréninku: po dni s dostatkem jídla '+String(Math.round(e1_*10)/10).replace('.',',')+' z 5, po dni s menším jídlem '+String(Math.round(e2*10)/10).replace('.',',')+' z 5.');
+  }else need.push('Vliv jídla den předem na trénink: potřebuju aspoň 2 + 2 tréninky s vyplněným pocitem a zapsaným jídlem den předtím.');
+  // váha vs bilance
+  const wk=weeks.filter(w=>w.wt!=null);
+  if(wk.length>=2){const a=wk[0],b=wk[wk.length-1],ch=Math.round((b.wt-a.wt)*10)/10,fw=weeks.filter(w=>w.fd>=3),bal=fw.length?Math.round(fw.reduce((s,w)=>s+(w.kcal-w.goal),0)/fw.length):0,gid=S.profile.body.goal;
+    ins.push('Váha se za sledované týdny změnila o '+(ch>0?'+':'')+String(ch).replace('.',',')+' kg (průměr týdne '+String(Math.round(a.wt*10)/10).replace('.',',')+' → '+String(Math.round(b.wt*10)/10).replace('.',',')+' kg). Jíš průměrně '+(bal>=0?'+':'')+bal+' kcal vůči cíli. '+(gid==='lean'||gid==='bulk'?(ch<=0?'Při cíli přibírat se váha nezvedá: zvaž přidat kalorie.':ch>.6*wk.length?'Přibíráš dost rychle, pozor na tuk.':'Tempo přibírání vypadá rozumně.'):gid==='cut'?(ch>=0?'Při cíli hubnout se váha nesnižuje: zvaž ubrat kalorie.':'Hubnutí jde správným směrem.'):''));
+  }else need.push('Vývoj váhy: vážení aspoň ve dvou různých týdnech.');
+  // síla
+  const gain=[],flat=[];const mm={};T.logs.filter(l=>l.date>=keys[0]).slice().reverse().forEach(l=>l.ex.forEach(x=>{const b=Math.max.apply(null,[0].concat(x.sets.map(q=>e1(q.w,q.r))));if(b)(mm[x.n]=mm[x.n]||[]).push(b);}));
+  Object.keys(mm).forEach(n=>{const a=mm[n];if(a.length>=2){const c=(a[a.length-1]-a[0])/a[0];if(c>=.02)gain.push(n);else if(c<=0)flat.push(n);}});
+  if(gain.length||flat.length)ins.push((gain.length?'Síla roste u: '+gain.slice(0,5).join(', ')+'. ':'')+(flat.length?'Stojí nebo klesá u: '+flat.slice(0,5).join(', ')+'.':''));
+  else need.push('Vývoj síly: každý cvik aspoň dvakrát za sledované období.');
+  return{weeks:weeks,ins:ins,need:need,have:{food:fd.length,tr:T.logs.filter(l=>l.date>=keys[0]).length}};
+}
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+function corrTable(C){
+  const rows=C.weeks.map((w,i)=>`<tr><td>${i===3?'Tento týden':i===2?'Minulý':'před '+(3-i)+' týdny'}</td><td>${w.fd?fmt(Math.round(w.kcal)):'–'}</td><td>${w.fd?Math.round(w.p):'–'}</td><td>${w.n}</td><td>${w.n?f1(w.vol/1000):'–'}</td><td>${w.wt!=null?f1(w.wt):'–'}</td></tr>`).join('');
+  return `<div class="tblw"><table class="ctab"><thead><tr><th></th><th>kcal</th><th>bílk. g</th><th>tréninky</th><th>objem t</th><th>váha</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vCorr(){
+  const C=corrData(),back=S.sec==='train'?'thist':'week',R=S.profile.corr;
+  const none=C.have.food<3&&C.have.tr<2;
+  return `${pagehead('Souvislosti',false)}<button class="btn ghost" style="margin:6px 0 0" data-act="tab" data-t="${back}">‹ Zpět</button>
+  <p class="sub" style="margin-top:10px">Aplikace propojuje tvoje jídlo, tréninky, pocity a váhu za posledních 28 dní. Čím víc zapisuješ, tím jsou závěry spolehlivější.</p>
+  ${none?'<section class="card"><p class="sub" style="margin:0">Zatím je málo dat. Zapiš aspoň pár dní jídla a dva tréninky a závěry se objeví.</p></section>':`<section class="card"><div class="lab" style="margin:0 0 8px">Týden po týdnu</div>${corrTable(C)}<p class="sub" style="margin:8px 0 0">Průměry na den se zapsaným jídlem. Cheat day a nemoc se nepočítají.</p></section>
+  <section class="card"><div class="lab" style="margin:0 0 6px">Co z dat vychází</div>${C.ins.length?`<ul class="tips" style="margin:0">${C.ins.map(q=>`<li><span>${esc(q)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Zatím žádný závěr, chybí data.</p>'}${C.need.length?`<div class="lab" style="margin:12px 0 4px">Zatím nejde zjistit</div><ul class="tips" style="margin:0">${C.need.map(q=>`<li><span style="color:var(--muted)">${esc(q)}</span></li>`).join('')}</ul>`:''}</section>`}
+  <section class="card"><div class="lab" style="margin:0 0 6px">Doporučení od AI</div>${R?`<div class="aitext">${fmtMsg(R.text)}</div><p class="sub" style="margin:8px 0 0">Vytvořeno ${esc(new Date(R.ts).toLocaleDateString('cs-CZ'))}</p>`:'<p class="sub" style="margin:0 0 4px">AI projde tvoje čísla a napíše, co ti dává smysl změnit v jídle i v tréninku.</p>'}<button class="btn" style="width:100%;margin-top:10px" data-act="corrai"${CORRBUSY?' disabled':''}>${CORRBUSY?'AI analyzuje…':R?'↻ Nová analýza':'Vytvořit doporučení'}</button></section>`;
+}
+async function corrAI(){
+  if(!SAMPLE){toast('Nejdřív vlož Gemini klíč: Jídlo → Nastavení → AI poradce.');return;}
+  if(CORRBUSY)return;const C=corrData();
+  if(C.have.food<3){toast('Na analýzu potřebuju aspoň 3 dny se zapsaným jídlem.');return;}
+  CORRBUSY=true;render();
+  const b=S.profile.body,tab=C.weeks.map((w,i)=>'Týden '+(i+1)+' ('+w.from+' až '+w.to+'): '+(w.fd?'jídlo '+w.fd+' dnů, průměr '+Math.round(w.kcal)+' kcal (cíl '+Math.round(w.goal)+'), bílkoviny '+Math.round(w.p)+' g (cíl '+Math.round(w.pg)+')':'jídlo nezapsáno')+'; tréninků '+w.n+', sérií '+w.sets+', objem '+Math.round(w.vol)+' kg'+(w.wt!=null?'; průměrná váha '+f1(w.wt)+' kg':'')).join('\n');
+  const prompt=`Jsi zkušený trenér a výživový poradce. Uživatel není expert na cvičení, piš jednoduše česky bez odborných zkratek. Uživatel: ${b.sex==='z'?'žena':'muž'}, ${b.age} let, ${b.h} cm, ${b.w} kg, cíl ${(GOALS.find(x=>x.id===b.goal)||{}).n}.\n\nData po týdnech (nejstarší první):\n${tab}\n\nZávěry spočítané aplikací (ber je jako fakta):\n${C.ins.join('\n')||'žádné'}\nChybí data: ${C.need.join(' ')||'nic'}${trCtx()}${wtCtx()}\n\nNapiš doporučení v tomto formátu, stručně, použij **tučné** nadpisy:\n**Co z toho vyplývá** (2 až 3 věty, propoj jídlo, trénink a váhu).\n**Co změnit** (3 až 5 konkrétních kroků s čísly, např. kolik kcal nebo gramů bílkovin přidat, u kterého cviku zvýšit nebo snížit váhu, kdy jíst před tréninkem).\n**Co funguje, drž to** (1 až 2 věty).\n**Na co si dát pozor** (bolest, přetrénování, málo dat).\nPokud je dat málo, řekni to a nedělej silné závěry. Nevymýšlej čísla, která nemáš.`;
+  try{const r=await SAMPLE([{role:'user',content:prompt}],{cache:false}),txt=(r&&r.text)||'';
+    if(txt){S.profile.corr={ts:Date.now(),text:txt};persist('profile');toast('Doporučení je hotové.');}else toast('AI nevrátila žádný text, zkus to znovu.');
+  }catch(e){toast(errMsg(e));}
+  CORRBUSY=false;render();
 }
 function vTrain(){
   const T=TR();
@@ -2250,6 +2318,8 @@ Object.assign(ACT,{
     sh.busy=false;if(SH===sh)renderSheet();
   },
   aiaddplan(){if(!SH||!SH.res)return;const T=TR();SH.res.tr.slice().reverse().forEach(t=>{let nm=t.name,c=2;while(T.tpls.some(x=>x.name===nm))nm=t.name+' '+(c++);T.tpls.unshift({id:uid(),name:nm,ex:t.ex.map(e=>({n:e.n,k:e.k,r:e.r}))});});persist('profile');const n=SH.res.tr.length;closeSheet();S.tab='ttpl';render();window.scrollTo(0,0);toast('Přidáno tréninků: '+n);},
+  corr(){S.tab='corr';render();window.scrollTo(0,0);},
+  corrai(){corrAI();},
   libg(t){S.lg=S.lg===t.dataset.v?'':t.dataset.v;render();},
   libe(t){S.le=S.le===t.dataset.v?'':t.dataset.v;render();},
   pickg(t){if(!SH)return;SH.g=SH.g===t.dataset.v?'':t.dataset.v;renderSheet();},
