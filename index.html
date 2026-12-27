@@ -553,7 +553,7 @@ function loadLocal(){
   }catch(e){}
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,days:S.days}));}catch(e){}}
-function normDay(d){d=d||{};return{entries:(Array.isArray(d.entries)?d.entries:[]).map(e=>(!d.mv&&e&&e.extra&&e.meal!=='mimo')?Object.assign({},e,{meal:'mimo'}):e),mv:1,closed:!!d.closed,water:+d.water||0,weight:(d.weight==null?null:+d.weight),type:(d.type==='vikend'?'netrening':d.type)||null,ts:+d.ts||0};}
+function normDay(d){d=d||{};return{entries:(Array.isArray(d.entries)?d.entries:[]).map(e=>(!d.mv&&e&&e.extra&&e.meal!=='mimo')?Object.assign({},e,{meal:'mimo'}):e),mv:1,closed:!!d.closed,skip:(d.skip==='cheat'||d.skip==='sick')?d.skip:'',water:+d.water||0,weight:(d.weight==null?null:+d.weight),type:(d.type==='vikend'?'netrening':d.type)||null,ts:+d.ts||0};}
 function getDay(k){return S.days[k]||{entries:[],water:0,weight:null,type:null};}
 function ensureDay(k){if(!S.days[k])S.days[k]=normDay();return S.days[k];}
 const counted=e=>!e.planned||e.done;
@@ -595,40 +595,54 @@ function flush(id){
   const body=bodyOf(id);
   chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set(body)).then(()=>{if(JSON.stringify(body)===JSON.stringify(bodyOf(id)))dirty[id]=false;}).catch(()=>{S.sync='error';dirty[id]=false;if(S.tab==='settings')render();toast('Uložení do účtu se nepovedlo. Změna je zatím jen v tomto zařízení.');});
 }
-let SYNCED=false,WKTRY=false,UNLOCK=null;
+let SYNCED=false,UNLOCK=null;
 const isLocked=()=>S.tab==='today'&&S.date<todayKey()&&UNLOCK!==S.date;
 const MUT=['add','pick','addfood','addquick','addphoto','edit','delentry','delday','deltpl','clearmenu','clearplan','check','water','type','aiplan','propday','eaten','meal','toggleedit','closeday','repeatmeal','repeatday','dayedit','dayclear'];
-function lastWeekKey(){const dow=(new Date().getDay()+6)%7;return addDays(todayKey(),-dow-7);}
-async function maybeWeekly(){
-  if(!SYNCED||!SAMPLE||WKTRY||!S.profile.set)return;
-  const wk=lastWeekKey();
-  if(S.profile.reports&&S.profile.reports[wk])return;
-  const keys=[];for(let i=0;i<7;i++)keys.push(addDays(wk,i));
-  const used=keys.filter(k=>getDay(k).entries.some(counted));
-  if(used.length<2)return;
-  WKTRY=true;
+const SKIPN={cheat:'Cheat day',sick:'Nemoc'};
+let WKBUSY=false;
+function genWeeklyData(){
+  const keys=[];for(let i=6;i>=0;i--)keys.push(addDays(todayKey(),-i));
+  const fin=k=>k<todayKey()||!!getDay(k).closed;
+  const ok=keys.filter(k=>{const d=getDay(k);return !d.skip&&fin(k)&&d.entries.some(counted);});
+  const avg=f=>ok.length?ok.reduce((a,k)=>a+totals(getDay(k))[f],0)/ok.length:0;
+  const agoal=ok.length?ok.reduce((a,k)=>a+goalFor(getDay(k)).kcal,0)/ok.length:0;
+  const hit=ok.filter(k=>status(getDay(k)).k==='ok').length;
+  return {keys:keys,ok:ok,avg:avg,agoal:agoal,hit:hit};
+}
+async function genWeekly(){
+  if(!SAMPLE||WKBUSY||!S.profile.set)return;
+  const W=genWeeklyData();
+  if(W.ok.length<2){toast('Na report potřebuju aspoň 2 dny se zapsaným a ukončeným jídlem.');return;}
+  WKBUSY=true;if(S.tab==='week')render();
+  const keys=W.keys,wk=keys[0];
   const b=S.profile.body,dfm=new Intl.DateTimeFormat('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'});
-  const lines=keys.map(k=>{const d=getDay(k),t=totals(d),g=goalFor(d);
-    if(!d.entries.some(counted))return dfm.format(fromKey(k))+': nezapsáno';
+  const lines=keys.map(k=>{const d=getDay(k),t=totals(d),g=goalFor(d),lab=dfm.format(fromKey(k));
+    if(!d.entries.some(counted))return lab+(d.skip?' ('+SKIPN[d.skip]+')':'')+': nezapsáno';
     const mi=d.entries.filter(e=>e.meal==='mimo'&&counted(e)).map(e=>e.name+' '+Math.round(e.kcal)+' kcal').join(', ');
-    return dfm.format(fromKey(k))+' ('+(d.type?typeName(d.type).toLowerCase():'typ nezvolen')+'): '+Math.round(t.kcal)+' z '+g.kcal+' kcal, B '+Math.round(t.p)+'/'+g.p+' g, S '+Math.round(t.c)+'/'+g.c+' g, T '+Math.round(t.f)+'/'+g.f+' g, vláknina '+Math.round(t.fi)+' g, cukr '+Math.round(t.su)+' g'+(mi?'; mimo plán: '+mi:'')+(d.water?'; voda '+d.water+' sklenic':'')+(d.weight!=null?'; váha '+d.weight+' kg':'');}).join('\n');
-  const prompt=`Jsi výživový poradce. Udělej týdenní report za uplynulý týden (pondělí až neděle) pro ${b.sex==='z'?'ženu':'muže'}, ${b.age} let, ${b.h} cm, ${b.w} kg, cíl ${(GOALS.find(x=>x.id===b.goal)||{}).n}. Data po dnech:\n${lines}\n\nFormát odpovědi (česky, stručně, bez tabulek, bez vyčítání): 1) Celkově za týden jednou až dvěma větami. 2) Čísla: průměrné kalorie a bílkoviny vůči cíli, průměrná vláknina (ideál asi 25 až 35 g) a cukr, počet dnů, kdy se cíl trefil. 3) Co šlo dobře. 4) Co bylo méně zdravé (zmiň položky mimo plán) a jak to příště zasadit do dne. 5) Skóre zdravosti týdne 1 až 10. 6) Jedna až dvě konkrétní rady na další týden, včetně toho, zda upravit kalorie podle trendu váhy, pokud ji máš zapsanou. Nevymýšlej data, která nemáš.`;
+    const core=Math.round(t.kcal)+' z '+g.kcal+' kcal, B '+Math.round(t.p)+'/'+g.p+' g, S '+Math.round(t.c)+'/'+g.c+' g, T '+Math.round(t.f)+'/'+g.f+' g, vláknina '+Math.round(t.fi)+' g, cukr '+Math.round(t.su)+' g'+(mi?'; mimo plán: '+mi:'')+(d.water?'; voda '+d.water+' sklenic':'')+(d.weight!=null?'; váha '+d.weight+' kg':'');
+    if(d.skip)return lab+' ['+SKIPN[d.skip].toUpperCase()+', MIMO STATISTIKY, nehodnoť]: '+core;
+    return lab+' ('+(d.type?typeName(d.type).toLowerCase():'typ nezvolen')+'): '+core+(d.closed?'':' (den nemusí být dokončený)');}).join('\n');
+  const skipN=keys.filter(k=>getDay(k).skip).length;
+  const calc='Spočítané hodnoty (použij je přesně, nepřepočítávej): započítaných dní '+W.ok.length+(skipN?' (další '+skipN+' dnů označeno jako cheat day nebo nemoc a do statistik nepatří)':'')+', průměr '+Math.round(W.avg('kcal'))+' kcal/den při průměrném cíli '+Math.round(W.agoal)+' kcal, bílkoviny '+Math.round(W.avg('p'))+' g, sacharidy '+Math.round(W.avg('c'))+' g, tuky '+Math.round(W.avg('f'))+' g, vláknina asi '+Math.round(W.avg('fi'))+' g, cukr asi '+Math.round(W.avg('su'))+' g, cíl kalorií se trefil '+W.hit+' z '+W.ok.length+' dnů.';
+  const prompt=`Jsi zkušený výživový poradce. Udělej report za posledních 7 dní pro ${b.sex==='z'?'ženu':'muže'}, ${b.age} let, ${b.h} cm, ${b.w} kg, cíl ${(GOALS.find(x=>x.id===b.goal)||{}).n}. Data po dnech:\n${lines}\n\n${calc}${trCtx()}${wtCtx()}\n\nFormát odpovědi (česky, stručně, bez tabulek, bez vyčítání, použij **tučné** nadpisy): 1) **Celkově**: jedna až dvě věty. 2) **Čísla**: průměrné kalorie a bílkoviny vůči cíli, vláknina (ideál asi 25 až 35 g), cukr, kolikrát se cíl trefil. 3) **Co šlo dobře**. 4) **Co zlepšit**: zmiň konkrétní položky mimo plán a jak je příště zasadit do dne. 5) **Skóre týdne** 1 až 10 a jednou větou proč. 6) **Na další týden**: jedna až dvě konkrétní úpravy jídla (s gramáží nebo příkladem), a když jsou data o váze nebo tréninku, napoj je na jídlo (např. jestli upravit kalorie). Dny označené jako cheat day nebo nemoc nehodnoť ani nezahrnuj do průměrů. Nevymýšlej data, která nemáš.`;
   try{
     const r=await SAMPLE([{role:'user',content:prompt}],{cache:false});
     const txt=(r&&r.text)||'';
-    if(txt){S.profile.reports=S.profile.reports||{};S.profile.reports[wk]={ts:Date.now(),text:txt};persist('profile');render();toast('Týdenní report je hotový. Najdeš ho v Přehledu.');}
-  }catch(e){}
+    if(txt){S.profile.reports=S.profile.reports||{};S.profile.reports[wk]={ts:Date.now(),text:txt};S.profile.rseen=wk;persist('profile');toast('Report je hotový.');}
+    else toast('AI nevrátila žádný text, zkus to znovu.');
+  }catch(e){toast(errMsg(e));}
+  WKBUSY=false;render();
 }
 function maybeOnboard(){
-  SYNCED=true;setTimeout(maybeWeekly,0);
+  SYNCED=true;
   if(SH)return;
   if(!S.profile.set){if(!onbShown){onbShown=true;openOnb();}}
   else if((S.profile.method||0)<3&&!migShown){migShown=true;const b=clone(S.profile.body);S.profile.goals=calcGoals(b);S.profile.method=3;persist();render();toast('Cíle přepočítány novou metodikou: trénink '+S.profile.goals.trening.kcal+' kcal');}
 }
 /* ---------- Gemini (vlastní klíč, ukládá se jen v tomto zařízení) ---------- */
-const GEM_KEY='moj-talir.gemini',GEM_DEF='gemini-3.5-flash-lite',GEM_FALL=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash'];
-function gemCfg(){try{const o=JSON.parse(localStorage.getItem(GEM_KEY)||'{}');return{key:String(o.key||'').trim(),model:String(o.model||'').trim()||GEM_DEF};}catch(e){return{key:'',model:GEM_DEF};}}
-function gemSave(c){try{localStorage.setItem(GEM_KEY,JSON.stringify(c));}catch(e){}}
+const GEM_KEY='moj-talir.gemini',GEM_AUTO=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];let GEM_LAST='';
+function gemCfg(){try{const o=JSON.parse(localStorage.getItem(GEM_KEY)||'{}');return{key:String(o.key||'').trim(),model:o.v===2?String(o.model||'').trim():''};}catch(e){return{key:'',model:''};}}
+function gemSave(c){try{localStorage.setItem(GEM_KEY,JSON.stringify({key:c.key||'',model:c.model||'',v:2}));}catch(e){}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b);});}
 function gemErr(status,body){
   const e=new Error('gemini '+status);e.status=status;body=String(body||'');
@@ -642,9 +656,12 @@ function gemText(j){
   return ps.filter(p=>p&&p.text&&!p.thought).map(p=>p.text).join('');
 }
 async function gemCall(cfg,body,onText){
-  const list=[cfg.model].concat(GEM_FALL.filter(m=>m!==cfg.model));let err;
-  for(const m of list){try{return await gemCall1(Object.assign({},cfg,{model:m}),body,onText);}catch(e){err=e;if(!(e&&e.code==='bad_model'))throw e;}}
-  throw err;
+  const list=(cfg.model?[cfg.model]:[]).concat(GEM_AUTO.filter(m=>m!==cfg.model));let first=null,last=null;
+  for(const m of list){
+    try{const r=await gemCall1(Object.assign({},cfg,{model:m}),body,onText);GEM_LAST=m;return r;}
+    catch(e){last=e;if(!e||e.code==='bad_key'||e.code==='blocked'||e.name==='TypeError')throw e;if(!first&&e.code!=='bad_model')first=e;}
+  }
+  throw first||last;
 }
 async function gemCall1(cfg,body,onText){
   const base='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model);
@@ -686,7 +703,6 @@ async function initAI(){
   const c=gemCfg();
   if(c.key){SAMPLE=makeSample();PHOTO=true;}else{SAMPLE=null;PHOTO=false;}
   if(S.tab==='ai'||S.tab==='today'||S.tab==='settings')render();
-  maybeWeekly();
 }
 async function initCloud(){S.sync='local';maybeOnboard();}
 function errMsg(e){
@@ -707,6 +723,19 @@ function shrink(file,max){
     img.src=url;
   });
 }
+function wtCtx(){
+  const ws=Object.keys(S.days).filter(k=>S.days[k].weight!=null&&k<=todayKey()).sort().slice(-5);
+  if(!ws.length)return '';
+  const f=k=>String(S.days[k].weight).replace('.',',')+' kg ('+shortDate(k)+')';
+  const first=S.days[ws[0]].weight,last=S.days[ws[ws.length-1]].weight,ch=Math.round((last-first)*10)/10;
+  return '\nVáha, poslední záznamy: '+ws.map(f).join(', ')+(ws.length>1?'. Změna za sledované období '+(ch>0?'+':'')+String(ch).replace('.',',')+' kg.':'.');
+}
+function weekCtx(){
+  const W=genWeeklyData();
+  if(!W.ok.length)return '';
+  const skipN=W.keys.filter(k=>getDay(k).skip).length;
+  return '\nPosledních 7 dní (dokončené dny'+(skipN?', bez '+skipN+' dnů cheat day nebo nemoc':'')+'): '+W.ok.length+' dní, průměr '+Math.round(W.avg('kcal'))+' kcal/den (průměrný cíl '+Math.round(W.agoal)+'), bílkoviny '+Math.round(W.avg('p'))+' g, vláknina asi '+Math.round(W.avg('fi'))+' g, cukr asi '+Math.round(W.avg('su'))+' g, cíl se trefil '+W.hit+'×.';
+}
 function ctxText(){
   const d=getDay(S.date),t=totals(d),g=goalFor(d),P=S.profile,b=P.body,goal=GOALS.find(x=>x.id===b.goal);
   const done=d.entries.filter(counted).map(e=>`${e.name} ${e.q||''} (${Math.round(e.kcal)} kcal, B${Math.round(e.p||0)} S${Math.round(e.c||0)} T${Math.round(e.f||0)})`).join('; ')||'zatím nic';
@@ -715,9 +744,9 @@ function ctxText(){
   return `Uživatel: ${b.sex==='z'?'žena':'muž'}, ${b.age} let, ${b.h} cm, ${b.w} kg, trénuje ${b.tr}× týdně, cíl ${goal?goal.n:'udržet'} (režim: přebytek ${Math.round(mm.pct*1000)/10} %, bílkoviny ${mm.pk} g/kg, tuky ${mm.fk} g/kg).${P.notes?' Preference a omezení: '+P.notes+'.':''}
 Dnes: ${d.type?typeName(d.type)+' den':'typ dne nezvolen'}. Cíl ${g.kcal} kcal, bílkoviny ${g.p} g, sacharidy ${g.c} g, tuky ${g.f} g.
 Snědeno: ${Math.round(t.kcal)} kcal, B ${Math.round(t.p)} g, S ${Math.round(t.c)} g, T ${Math.round(t.f)} g. Zbývá ${Math.round(g.kcal-t.kcal)} kcal.
-Snědené položky: ${done}. Ještě v plánu: ${todo}.${trCtx()}`;
+Snědené položky: ${done}. Ještě v plánu: ${todo}.${d.skip?'\nTento den je označený jako '+SKIPN[d.skip]+' a nepočítá se do statistik: nehodnoť ho přísně a nevyčítej.':''}${weekCtx()}${wtCtx()}${trCtx()}`;
 }
-const CHAT_SYS='Jsi výživový poradce v aplikaci Moje FIT. Odpovídej česky, stručně (do cca 120 slov), prakticky a konkrétně podle čísel uživatele níže. Pokud kontext obsahuje data o tréninku (cviky, odhad maxima), propojuj je s jídlem a navrhuj konkrétní úpravy jídla nebo tréninku. Nejsi lékař: u zdravotních potíží, těhotenství, poruch příjmu potravy nebo extrémních diet doporuč konzultaci s lékařem nebo nutričním terapeutem. Nedoporučuj hladovění ani extrémní omezování. Nevyčítej; u nezdravého jídla poraď, jak ho zasadit do dne. Když uživatel chce sestavit, upravit nebo přeskládat menu (jídelníček), napiš krátký komentář a NA KONCI přidej přesně jeden blok ve tvaru ```menu\n{"type":"trening|netrening","items":[{"meal":"snidane|obed|vecere|svaciny","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo}]}\n``` s CELÝM navrhovaným menu (ne jen se změnami). Pole type vyplň, když uživatel mluví o konkrétním typu dne, jinak ho vynech. Blok přidávej jen u konkrétního návrhu menu, ne u obecných rad. Nikdy netvrď, že jsi menu uložil: uživatel to potvrdí tlačítkem pod návrhem. Když uživatel výslovně chce něco v aplikaci smazat nebo změnit (smazat položku nebo celé menu, vyčistit dnešní plán, změnit typ dne nebo cíle), napiš jednou větou, co se stane, a NA KONEC přidej blok ```akce\n{"actions":[...]}\n``` kde každá akce je jedna z: {"op":"clear_menu","type":"trening|netrening"}, {"op":"remove_menu_item","type":"trening|netrening","name":"název"}, {"op":"remove_day_item","name":"název"}, {"op":"clear_day_plan"}, {"op":"set_day_type","type":"trening|netrening"}, {"op":"set_goals","type":"trening|netrening","kcal":číslo,"p":číslo,"c":číslo,"f":číslo}, {"op":"set_mode","mode":"cut|maint|lean|bulk","pct":číslo v procentech přebytku nebo deficitu (např. 12 nebo -15),"pk":g bílkovin na kg (1,2 až 3),"fk":g tuků na kg (0,5 až 1,5)} (změní parametry režimu; pokud jde o aktuální cíl uživatele, kalorie a makra se z nich hned přepočítají, takže set_goals k tomu nepřidávej; pole, která neměníš, vynech), {"op":"log_food","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo,"fi":číslo,"su":číslo,"meal":"snidane|obed|vecere|svaciny|mimo","eaten":true|false} (zapíše jídlo do dnešního dne; eaten true = už snědeno, false = jen naplánováno; meal mimo = nezdravé nebo nenaplánované jídlo mimo jídla dne; kalorie, makra, vlákninu fi a cukry celkem su v gramech odhadni pro uvedené množství). Když se bavíte o konkrétním jídle a uživatel řekne, že to snědl, sní nebo si to chce zapsat, rovnou přidej akci log_food (u zjevně nezdravého nebo nenaplánovaného jídla meal mimo) a nepřeptávej se na množství, pokud ho zná nebo ho jde rozumně odhadnout. Blok akce přidej jen na výslovnou žádost uživatele nebo když chce jídlo zapsat a nikdy netvrď, že je hotovo: provede se až po potvrzení tlačítkem. Názvy potravin ber přednostně z tohoto seznamu: '+FOODS.map(x=>x.n).join(', ')+'.';
+const CHAT_SYS='Jsi zkušený výživový a fitness poradce v aplikaci Moje FIT. Odpovídej česky, věcně a konkrétně, zpravidla do cca 150 slov (u sestavení menu a rozboru dne může být delší). Než odpovíš, v duchu si spočítej čísla: kolik kalorií a které makra ještě zbývají, jak se den hodí k cíli a jaký je trend za posledních 7 dní a váhy. Opírej se o čísla uživatele a cituj je (třeba „zbývá ti 620 kcal a 38 g bílkovin“), obecné fráze nepoužívej. Místo jedné rady nabídni dvě až tři konkrétní varianty s gramáží a odhadem kalorií a maker, které zapadnou do zbývajícího rozpočtu. Součty vždy skutečně sečti a ověř. Když ti pro dobrou radu chybí důležitá informace, zeptej se jednou krátkou otázkou. Hodnoty potravin nevymýšlej: používej běžné tabulkové hodnoty a u odhadu to uveď. Pokud kontext obsahuje data o tréninku (cviky, odhad maxima), propojuj je s jídlem a navrhuj konkrétní úpravy jídla nebo tréninku. Nejsi lékař: u zdravotních potíží, těhotenství, poruch příjmu potravy nebo extrémních diet doporuč konzultaci s lékařem nebo nutričním terapeutem. Nedoporučuj hladovění ani extrémní omezování. Nevyčítej; u nezdravého jídla poraď, jak ho zasadit do dne. Když uživatel chce sestavit, upravit nebo přeskládat menu (jídelníček), napiš krátký komentář a NA KONCI přidej přesně jeden blok ve tvaru ```menu\n{"type":"trening|netrening","items":[{"meal":"snidane|obed|vecere|svaciny","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo}]}\n``` s CELÝM navrhovaným menu (ne jen se změnami). Pole type vyplň, když uživatel mluví o konkrétním typu dne, jinak ho vynech. Blok přidávej jen u konkrétního návrhu menu, ne u obecných rad. Nikdy netvrď, že jsi menu uložil: uživatel to potvrdí tlačítkem pod návrhem. Když uživatel výslovně chce něco v aplikaci smazat nebo změnit (smazat položku nebo celé menu, vyčistit dnešní plán, změnit typ dne nebo cíle), napiš jednou větou, co se stane, a NA KONEC přidej blok ```akce\n{"actions":[...]}\n``` kde každá akce je jedna z: {"op":"clear_menu","type":"trening|netrening"}, {"op":"remove_menu_item","type":"trening|netrening","name":"název"}, {"op":"remove_day_item","name":"název"}, {"op":"clear_day_plan"}, {"op":"set_day_type","type":"trening|netrening"}, {"op":"set_goals","type":"trening|netrening","kcal":číslo,"p":číslo,"c":číslo,"f":číslo}, {"op":"set_mode","mode":"cut|maint|lean|bulk","pct":číslo v procentech přebytku nebo deficitu (např. 12 nebo -15),"pk":g bílkovin na kg (1,2 až 3),"fk":g tuků na kg (0,5 až 1,5)} (změní parametry režimu; pokud jde o aktuální cíl uživatele, kalorie a makra se z nich hned přepočítají, takže set_goals k tomu nepřidávej; pole, která neměníš, vynech), {"op":"log_food","name":"název","grams":číslo,"kcal":číslo,"p":číslo,"c":číslo,"f":číslo,"fi":číslo,"su":číslo,"meal":"snidane|obed|vecere|svaciny|mimo","eaten":true|false} (zapíše jídlo do dnešního dne; eaten true = už snědeno, false = jen naplánováno; meal mimo = nezdravé nebo nenaplánované jídlo mimo jídla dne; kalorie, makra, vlákninu fi a cukry celkem su v gramech odhadni pro uvedené množství). Když se bavíte o konkrétním jídle a uživatel řekne, že to snědl, sní nebo si to chce zapsat, rovnou přidej akci log_food (u zjevně nezdravého nebo nenaplánovaného jídla meal mimo) a nepřeptávej se na množství, pokud ho zná nebo ho jde rozumně odhadnout. Blok akce přidej jen na výslovnou žádost uživatele nebo když chce jídlo zapsat a nikdy netvrď, že je hotovo: provede se až po potvrzení tlačítkem. Názvy potravin ber přednostně z tohoto seznamu: '+FOODS.map(x=>x.n).join(', ')+'.';
 function parseProposal(text){
   const m=text.match(/```(?:menu|json)?\s*(\{[\s\S]*?\})\s*```/);
   if(!m)return null;
@@ -790,7 +819,7 @@ async function sendChat(text){
   if(!SAMPLE||chatBusy)return;
   CHAT.push({role:'user',content:text});CHAT.push({role:'assistant',content:''});
   chatBusy=true;if(S.tab==='ai')render();
-  const hist=CHAT.slice(0,-1).slice(-7).map(m=>({role:m.role,content:m.content}));
+  const hist=CHAT.slice(0,-1).slice(-11).map(m=>({role:m.role,content:m.content}));
   hist[0].content=CHAT_SYS+'\n\n'+ctxText()+'\n\nOtázka uživatele: '+hist[0].content;
   const last=CHAT[CHAT.length-1];
   try{
@@ -913,6 +942,7 @@ function pickCard(){
 function statusCard(d){
   const t=totals(d),g=goalFor(d),st=status(d),now=new Date();
   const eod=S.date<todayKey()||!!d.closed||(S.date===todayKey()&&now.getHours()*60+now.getMinutes()>=1410);
+  if(d.skip)return `<section class="status" data-act="dayact" role="button" tabindex="0" style="cursor:pointer"><div class="si">${d.skip==='sick'?'🤒':'🍕'}</div><div class="sb"><b>${SKIPN[d.skip]}: mimo statistiky</b><span class="sx">Tenhle den se nehodnotí a nepočítá do průměrů. Klepnutím to změníš.</span></div></section>`;
   if(!d.type&&t.kcal<=0)return '';
   const pct=g.kcal>0?Math.round(t.kcal/g.kcal*100):0;
   const protein=t.p>=g.p*0.9?'Bílkoviny splněny.':'Bílkoviny: chybí '+fmt(g.p-t.p)+' g.';
@@ -964,13 +994,14 @@ function vToday(){
   ${S.date<todayKey()?`<div style="text-align:center;margin:-2px 0 12px">${isLocked()?'<button class="btn small ghost" data-act="unlockday">✏️ Upravit den</button>':'<button class="btn small" data-act="lockday">✓ Hotovo s úpravami</button>'}</div>`:''}
   ${showPick&&!isLocked()?pickCard():dseg}
   <section class="hero${over?' over':''}" aria-label="Kalorie">
-    <div class="ringwrap">${ring(G.kcal>0?t.kcal/G.kcal:0,st0.k)}<div class="ringtext"><div class="big${over?' over':''}">${neg?'+':''}${fmt(Math.abs(rem))}</div><div class="cap ${over?'over':''}">${neg?'kcal nad cíl':'kcal zbývá'}</div><div><span class="rpill ${st0.k}" data-act="infohit" role="button" tabindex="0" aria-label="Jak se měří cíl dne">${st0.k==='low'?'zatím málo':st0.k==='ok'?'v pořádku':'už moc'} ⓘ</span></div></div></div>${(d.closed&&isToday)?'<div style="text-align:center;margin:-4px 0 6px"><span class="rpill closed" style="margin:0">den ukončen</span></div>':''}
+    <div class="ringwrap">${ring(G.kcal>0?t.kcal/G.kcal:0,st0.k)}<div class="ringtext"><div class="big${over?' over':''}">${neg?'+':''}${fmt(Math.abs(rem))}</div><div class="cap ${over?'over':''}">${neg?'kcal nad cíl':'kcal zbývá'}</div><div><span class="rpill ${st0.k}" data-act="infohit" role="button" tabindex="0" aria-label="Jak se měří cíl dne">${d.skip?SKIPN[d.skip].toLowerCase():st0.k==='low'?'zatím málo':st0.k==='ok'?'v pořádku':'už moc'} ⓘ</span></div></div></div>${(d.closed&&isToday)?'<div style="text-align:center;margin:-4px 0 6px"><span class="rpill closed" style="margin:0">den ukončen</span></div>':''}
     <div class="hstats"><div${over?' class="ov"':''}><small>Snědeno</small><b>${fmt(t.kcal)}</b></div><div><small>Cíl</small><b>${fmt(G.kcal)}</b></div>${planLeft?`<div><small>Neodškrtnuto</small><b>${planLeft}</b></div>`:''}</div>
     <div class="macros">${mac('Bílkoviny',t.p,G.p,'var(--hp)')}${mac('Sacharidy',t.c,G.c,'var(--hc)')}${mac('Tuky',t.f,G.f,'var(--hf)')}</div>
     ${fisuRow(t,G)}
   </section>
+  ${d.skip?statusCard(d):''}
   ${S.busy?`<div class="busy" role="status">${esc(S.busy)}</div>`:''}
-  ${((d.type&&SAMPLE)||d.entries.length)?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':(d.entries.length?'<button class="aichip" data-act="dayact" aria-label="Další možnosti dne">⋯</button>':'')}</div>`:''}
+  ${true?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':'<button class="aichip" data-act="dayact" aria-label="Další možnosti dne">'+(d.skip?SKIPN[d.skip]+' ⋯':'⋯')+'</button>'}</div>`:''}
   ${weekendHint}${hint}${(()=>{const R=S.profile.reports||{},ks=Object.keys(R).sort(),k=ks[ks.length-1];return(k&&S.profile.rseen!==k&&isToday)?'<section class="hint"><span>Týdenní report je hotový.</span><button class="btn small" data-act="tab" data-t="week">Zobrazit</button></section>':'';})()}
   <section class="card water compact"><div class="wrow"><span class="wl">💧 ${d.water}/${P.water}</span><div class="gl" role="group" aria-label="Voda, ${fmt1(d.water*0.25)} z ${fmt1(P.water*0.25)} l">${glasses}</div></div></section>
   ${(()=>{const lf=!d.entries.length&&!isLocked()?lastFullDay():null;return lf?`<div style="text-align:center;margin:0 0 12px"><button class="btn small" data-act="repeatday">↺ Zkopírovat jídla z ${shortDate(lf.k)}</button></div>`:'';})()}
@@ -979,7 +1010,7 @@ function vToday(){
 }
 function closeCard(d){
   const t=totals(d);
-  if(S.date!==todayKey())return '';
+  if(S.date!==todayKey()||d.skip)return '';
   if(d.closed)return `<section class="card" style="text-align:center"><div class="h2" style="margin:0 0 4px">Den je ukončen a započítán</div><button class="btn ghost" data-act="reopenday">Znovu otevřít</button></section>`;
   if(S.date>todayKey()||t.kcal<=0)return '';
   return `<section class="card" style="text-align:center"><div class="h2" style="margin:0 0 4px">Už nebudeš jíst?</div><button class="btn" data-act="closeday">Ukončit den a započítat</button></section>`;
@@ -1014,11 +1045,13 @@ function weekChart(){
   s+=`<text x="${W-6}" y="11" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--goalc)">- - cíl dne</text>`;
   keys.forEach((k,i)=>{
     const x=gap+i*(bw+gap),v=vals[i],top=y(v),isT=i===6,gy=y(goals[i]);
-    if(v>0)s+=`<rect x="${x}" y="${top}" width="${bw}" height="${H-pb-top}" rx="7" fill="${v>goals[i]*1.05?'var(--warn)':'var(--chart)'}"/><text x="${x+bw/2}" y="${Math.min(top,gy)-9}" text-anchor="middle">${fmt(v)}</text>`;
+    const sk=getDay(k).skip;
+    if(v>0)s+=`<rect x="${x}" y="${top}" width="${bw}" height="${H-pb-top}" rx="7" fill="${sk?'var(--muted)':v>goals[i]*1.05?'var(--warn)':'var(--chart)'}"${sk?' opacity=".45"':''}/><text x="${x+bw/2}" y="${Math.min(top,gy)-9}" text-anchor="middle">${fmt(v)}</text>`;
     else s+=`<rect x="${x}" y="${H-pb-3}" width="${bw}" height="3" rx="1.5" fill="var(--surface2)"/>`;
-    if(v>0||getDay(k).type)s+=`<line x1="${x-4}" x2="${x+bw+4}" y1="${gy}" y2="${gy}" stroke="var(--goalc)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>`;
+    if(!sk&&(v>0||getDay(k).type))s+=`<line x1="${x-4}" x2="${x+bw+4}" y1="${gy}" y2="${gy}" stroke="var(--goalc)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>`;
     s+=`<text x="${x+bw/2}" y="${H-24}" text-anchor="middle" class="${isT?'strong':''}">${esc(dfm.format(fromKey(k)))}</text>`;
     const ty=getDay(k).type;
+    if(sk){s+=`<text x="${x+bw/2}" y="${H-5}" text-anchor="middle" style="font-size:13px">${sk==='sick'?'🤒':'🍕'}</text>`;}else
     s+=`<rect x="${x+bw/2-9}" y="${H-18}" width="18" height="16" rx="8" fill="${ty?'var(--chart)':'var(--surface2)'}" opacity="${ty?'.9':'1'}"/><text x="${x+bw/2}" y="${H-6.5}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${ty?'#fff':'var(--sub)'}">${ty?TL[ty]:'–'}</text>`;
     s+=`<rect data-act="gotoday" data-k="${k}" x="${x-gap/2}" y="0" width="${bw+gap}" height="${H}" fill="transparent" style="cursor:pointer"><title>Otevřít den</title></rect>`;
   });
@@ -1052,15 +1085,17 @@ function weightTrend(){
 function weeklyCard(){
   const R=S.profile.reports||{},ks=Object.keys(R).sort();
   const dm=new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'numeric'});
-  if(!ks.length)return '';
+  const btn=SAMPLE?`<button class="btn ${ks.length?'ghost ':''}small" style="margin-top:12px" data-act="genweekly" ${WKBUSY?'disabled':''}>${WKBUSY?'Připravuju report…':(ks.length?'↻ Nový report za posledních 7 dní':'Vytvořit report za posledních 7 dní')}</button>`:'';
+  if(!ks.length)return SAMPLE?`<section class="card"><div class="h2">AI report týdne</div><p class="sub" style="margin:0">AI shrne posledních 7 dní: čísla, co šlo dobře a co zlepšit. Vytvoří se jen, když na něj klepneš.</p>${btn}</section>`:'';
   const k=ks[ks.length-1];
   if(S.profile.rseen!==k){S.profile.rseen=k;persist('profile');}
-  return `<section class="card"><div class="h2">Týdenní report · ${dm.format(fromKey(k))} až ${dm.format(fromKey(addDays(k,6)))}</div><div style="font-size:14px;line-height:1.5">${fmtMsg(R[k].text)}</div></section>`;
+  return `<section class="card"><div class="h2">AI report · ${dm.format(fromKey(k))} až ${dm.format(fromKey(addDays(k,6)))}</div><div style="font-size:14px;line-height:1.5">${fmtMsg(R[k].text)}</div>${btn}</section>`;
 }
 function vWeek(){
   const keys=[];for(let i=6;i>=0;i--)keys.push(addDays(todayKey(),-i));
   const isFin=k=>k<todayKey()||!!getDay(k).closed;
-  const logged=keys.map(k=>({k:k,t:totals(getDay(k)),n:getDay(k).entries.filter(counted).length})).filter(a=>a.n>0&&isFin(a.k));
+  const logged=keys.map(k=>({k:k,t:totals(getDay(k)),n:getDay(k).entries.filter(counted).length})).filter(a=>a.n>0&&isFin(a.k)&&!getDay(a.k).skip);
+  const nskip=keys.filter(k=>getDay(k).skip).length;
   const avg=f=>logged.length?logged.reduce((a,b)=>a+b.t[f],0)/logged.length:0;
   const hit=logged.filter(a=>status(getDay(a.k)).k==='ok').length;
   const tk=getDay(todayKey()),latest=Object.keys(S.days).filter(k=>S.days[k].weight!=null).sort().pop();
@@ -1070,6 +1105,7 @@ function vWeek(){
   ${pagehead('Přehled')}
   ${wkReport}
   <section class="card"><div class="h2">Posledních 7 dní</div>${weekChart()}</section>
+  ${nskip?`<p class="sub" style="margin:0 0 8px">Mimo statistiky: ${nskip} ${nskip===1?'den':nskip<5?'dny':'dní'} (cheat day nebo nemoc).</p>`:''}
   <div class="stats">
     <div class="stat" style="grid-column:1/-1"><small>Průměr za den</small><b>${logged.length?fmt(avg('kcal'))+' <span>kcal</span>':'–'}</b></div>
     <div class="stat"><small>Bílkoviny</small><b>${logged.length?fmt(avg('p'))+' <span>g / den</span>':'–'}</b></div>
@@ -1143,7 +1179,8 @@ function vSettings(){
   <section class="card">
     <div class="h2">AI poradce (Gemini)</div>
     <label class="field"><span>Klíč Gemini (uloží se jen v tomto zařízení)</span><input class="in" type="password" data-gk="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vlož klíč z aistudio.google.com/apikey" value="${esc(gemCfg().key)}"></label>
-    <label class="field"><span>Model</span><input class="in" data-gk="model" list="gmodels" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gemCfg().model)}"><datalist id="gmodels"><option value="gemini-3.5-flash-lite"><option value="gemini-3.1-flash-lite"><option value="gemini-3.6-flash"><option value="gemini-3.8-flash"></datalist></label>
+    <label class="field"><span>Model</span><input class="in" data-gk="model" list="gmodels" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Automaticky (doporučeno)" value="${esc(gemCfg().model)}"><datalist id="gmodels"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-3.1-flash-lite"></datalist></label>
+    <p class="note" style="margin:-4px 0 10px">Nech prázdné: aplikace použije nejchytřejší dostupný model (gemini-3.8-flash) a při limitu nebo nedostupnosti přejde na slabší. Lite modely jsou rychlé, ale u rad a sestavení menu znatelně hloupější.</p>
     <div class="actions" style="margin-top:0"><button class="btn" data-act="gtest">Vyzkoušet</button>${gemCfg().key?'<button class="btn ghost" data-act="gclear">Smazat klíč</button>':''}</div>
     <p class="note" id="gstat" style="margin:10px 0 0">${gemCfg().key?'Klíč je uložen.':'Bez klíče AI nefunguje, zbytek aplikace ano.'}</p>
     <p class="note" style="margin:6px 0 0">Klíč získáš zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. U bezplatného Gemini může Google odeslané texty a fotky využívat k vylepšování svých produktů.</p>
@@ -1292,7 +1329,7 @@ function renderSheet(){
       <p class="note" id="bkst2" style="margin:8px 0 0">Načtení přepíše profil a dny stejného data, ostatní dny zůstanou.</p>`;
   }else if(SH.view==='dayact'){
     const dd=getDay(S.date),pl=dd.entries.filter(e=>e.planned&&!e.done).length;
-    h=head('Možnosti dne')+`<div class="actions" style="flex-direction:column;margin-top:0"><button class="btn ghost" style="width:100%" data-act="dayedit">Upravit a mazat jídla</button>${(dd.type&&pl)?`<button class="btn danger" style="width:100%" data-act="dayclear">Smazat neodškrtnuté (${pl})</button>`:''}</div>`;
+    h=head('Možnosti dne')+`<div class="lab">Mimo statistiky</div><div class="actions" style="margin-top:0"><button class="btn ${dd.skip==='cheat'?'':'ghost'}" data-act="dayskip" data-v="cheat" aria-pressed="${dd.skip==='cheat'}">🍕 ${dd.skip==='cheat'?'Zrušit cheat day':'Cheat day'}</button><button class="btn ${dd.skip==='sick'?'':'ghost'}" data-act="dayskip" data-v="sick" aria-pressed="${dd.skip==='sick'}">🤒 ${dd.skip==='sick'?'Zrušit nemoc':'Nemoc'}</button></div><p class="sub" style="margin:8px 0 14px">Takový den se nepočítá do průměrů a přehledu a AI ho nehodnotí. Jídlo si do něj můžeš dál zapisovat.</p><div class="actions" style="flex-direction:column;margin-top:0"><button class="btn ghost" style="width:100%" data-act="dayedit">Upravit a mazat jídla</button>${(dd.type&&pl)?`<button class="btn danger" style="width:100%" data-act="dayclear">Smazat neodškrtnuté (${pl})</button>`:''}</div>`;
   }else if(SH.view==='savemeal'){
     const m=MEALS.find(x=>x.id===SH.meal)||MEALS[0],es=getDay(S.date).entries.filter(e=>e.meal===m.id),tot=sumOf(es);
     h=head('Uložit do menu: '+m.n.toLowerCase())+`<ul class="res" style="margin-bottom:12px">${es.map(e=>`<li class="pitem"><span class="pn">${esc(e.name)}<small>${esc(e.q||'')}</small></span><b class="num">${fmt(e.kcal)} kcal</b></li>`).join('')}</ul>
@@ -1452,6 +1489,8 @@ const ACT={
     closeSheet();render();toast('Záloha načtena: '+keys.length+' dnů.');
   },
   dayact(){openSheet({view:'dayact'});},
+  genweekly(){genWeekly();},
+  dayskip(t){const k=S.date,d=ensureDay(k),v=t.dataset.v,was=d.skip;d.skip=(d.skip===v)?'':v;persist('d'+k);closeSheet();render();toast(d.skip?SKIPN[d.skip]+': den se nebude počítat do statistik.':'Den se zase počítá do statistik.',()=>{ensureDay(k).skip=was;persist('d'+k);render();});},
   dayedit(){closeSheet();ACT.toggleedit();},
   dayclear(){closeSheet();ACT.clearplan();},
   clearplan(){
@@ -1610,7 +1649,7 @@ const ACT={
     const st=$('#gstat'),c=gemCfg();
     if(!c.key){if(st)st.textContent='Nejdřív vlož klíč.';return;}
     if(st)st.textContent='Zkouším spojení…';
-    try{const f=makeSample(),r=await f('Odpověz jedním slovem: ahoj');if(st)st.textContent='Funguje. Odpověď: '+String((r&&r.text)||'').trim().slice(0,40);}
+    try{const f=makeSample(),r=await f('Odpověz jedním slovem: ahoj');if(st)st.textContent='Funguje. Model: '+GEM_LAST+'. Odpověď: '+String((r&&r.text)||'').trim().slice(0,40);}
     catch(e){if(st)st.textContent=errMsg(e)+(e&&e.detail?' ('+e.detail.replace(/\s+/g,' ').slice(0,120)+')':'');}
   },
   gclear(){gemSave({key:'',model:gemCfg().model});initAI();render();toast('Klíč smazán.');},
@@ -1664,7 +1703,7 @@ document.addEventListener('change',e=>{
     t.value=S.profile.goals[a[0]][a[1]];
   }
   if(t.dataset&&t.dataset.gk){
-    const c=gemCfg();if(t.dataset.gk==='key')c.key=t.value.trim();else c.model=t.value.trim()||GEM_DEF;
+    const c=gemCfg();if(t.dataset.gk==='key')c.key=t.value.trim();else c.model=t.value.trim();
     gemSave(c);initAI();
   }
   if(t.dataset&&t.dataset.m){
