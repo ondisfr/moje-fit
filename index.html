@@ -409,7 +409,7 @@ textarea.in{min-height:84px;resize:vertical}
 .door{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;border:0;padding:0;font:700 clamp(40px,12vw,64px)/1 var(--display);letter-spacing:-.02em;width:100%}
 .d1{background:linear-gradient(145deg,var(--plus-a),var(--plus-b));color:var(--plus-ink)}
 .d2{background:var(--ink);color:var(--bg)}
-.dname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;box-shadow:var(--shadow-lg);pointer-events:none}
+.dname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;box-shadow:var(--shadow-lg);border:0;cursor:pointer;padding:0}.dname:active{transform:translate(-50%,-50%) scale(.95)}
 a{color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -1190,7 +1190,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 6 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 7 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -1229,7 +1229,7 @@ function applySkin(){document.documentElement.setAttribute('data-skin',S.profile
 function render(){
   applySkin();
   document.body.classList.toggle('locked-day',isLocked());
-  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='corr'?vCorr():S.tab==='ttpl'?vTTpl():S.tab==='ttpled'?vTTplEd():S.tab==='tlib'?vTLib():S.tab==='ai'?vAI():vSettings();
+  $('#view').innerHTML=S.sec==='home'&&S.tab!=='corr'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='corr'?vCorr():S.tab==='ttpl'?vTTpl():S.tab==='ttpled'?vTTplEd():S.tab==='tlib'?vTLib():S.tab==='ai'?vAI():vSettings();
   $('#navf').hidden=S.sec!=='food';$('#navt').hidden=S.sec!=='train';
   [['today','#tab-'],['menu','#tab-'],['week','#tab-'],['ai','#tab-'],['train','#tt-'],['ttpl','#tt-'],['tlib','#tt-'],['thist','#tt-']].forEach(a=>{const b=$(a[1]+a[0]);if(!b)return;const on=S.tab===a[0]||(a[0]==='thist'&&S.tab==='tprog')||(a[0]==='ttpl'&&S.tab==='ttpled');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   trAfter();
@@ -1475,7 +1475,7 @@ async function runQtyPhoto(file){
 function listFor(){return SH&&SH.tpl?S.profile.menus[SH.tpl]:ensureDay(S.date).entries;}
 const ACT={
   toggleedit(){S.editing=!S.editing;render();},
-  home(){S.sec='home';UNLOCK=null;S.date=todayKey();S.editing=false;S.pick=false;render();window.scrollTo(0,0);},
+  home(){S.sec='home';S.tab='today';UNLOCK=null;S.date=todayKey();S.editing=false;S.pick=false;render();window.scrollTo(0,0);},
   sec(t){S.sec=t.dataset.s;S.date=todayKey();S.editing=false;S.tab=S.sec==='train'?'train':'today';render();window.scrollTo(0,0);},
   trplus(){if(!TR().act){const T=TR();T.act=newAct('Trénink',[]);persist('profile');}S.tab='train';render();openSheet({view:'tr_pick',mode:'act',q:'',g:''});},
   delday(t){
@@ -2058,7 +2058,7 @@ function vHome(){
   const ic=p=>`<span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
   const fsub=g.kcal>0?(left>=0?'Zbývá '+fmt(left)+' kcal':'Přes cíl o '+fmt(-left)+' kcal')+' · snědeno '+fmt(t.kcal)+' z '+fmt(g.kcal):'Nastav si cíle a zapisuj jídlo';
   const tsub=a?'Běží: '+esc(a.name)+' · '+a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.d).length,0)+' sérií hotovo · pokračovat':last?'Naposledy: '+esc(last.name)+' '+(ago<=0?'dnes':ago===1?'včera':'před '+ago+' dny')+' · '+wk+'× za 7 dní':'Zatím žádný trénink';
-  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink">Trénink</button><span class="dname">Moje<br>FIT</span></div>`;
+  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink">Trénink</button><button class="dname" data-act="corr" aria-label="Souvislosti jídla a tréninku">Moje<br>FIT</button></div>`;
 }
 
 function libList(){
@@ -2137,9 +2137,9 @@ function corrTable(C){
   return `<div class="tblw"><table class="ctab"><thead><tr><th></th><th>kcal</th><th>bílk. g</th><th>tréninky</th><th>objem t</th><th>váha</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function vCorr(){
-  const C=corrData(),back=S.sec==='train'?'thist':'week',R=S.profile.corr;
+  const C=corrData(),home=S.sec==='home',back=S.sec==='train'?'thist':'week',R=S.profile.corr;
   const none=C.have.food<3&&C.have.tr<2;
-  return `${pagehead('Souvislosti',false)}<button class="btn ghost" style="margin:6px 0 0" data-act="tab" data-t="${back}">‹ Zpět</button>
+  return `${pagehead('Souvislosti',false)}<button class="btn ghost" style="margin:6px 0 0" ${home?'data-act="home"':`data-act="tab" data-t="${back}"`}>‹ Zpět</button>
   <p class="sub" style="margin-top:10px">Aplikace propojuje tvoje jídlo, tréninky, pocity a váhu za posledních 28 dní. Čím víc zapisuješ, tím jsou závěry spolehlivější.</p>
   ${none?'<section class="card"><p class="sub" style="margin:0">Zatím je málo dat. Zapiš aspoň pár dní jídla a dva tréninky a závěry se objeví.</p></section>':`<section class="card"><div class="lab" style="margin:0 0 8px">Týden po týdnu</div>${corrTable(C)}<p class="sub" style="margin:8px 0 0">Průměry na den se zapsaným jídlem. Cheat day a nemoc se nepočítají.</p></section>
   <section class="card"><div class="lab" style="margin:0 0 6px">Co z dat vychází</div>${C.ins.length?`<ul class="tips" style="margin:0">${C.ins.map(q=>`<li><span>${esc(q)}</span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Zatím žádný závěr, chybí data.</p>'}${C.need.length?`<div class="lab" style="margin:12px 0 4px">Zatím nejde zjistit</div><ul class="tips" style="margin:0">${C.need.map(q=>`<li><span style="color:var(--muted)">${esc(q)}</span></li>`).join('')}</ul>`:''}</section>`}
