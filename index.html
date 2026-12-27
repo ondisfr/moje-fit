@@ -120,7 +120,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .macro .ml{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--hero-sub);margin-bottom:5px}
 .macro .mv{font-family:var(--display);font-weight:700;font-size:16px;color:var(--hero-ink);font-variant-numeric:tabular-nums;margin-bottom:5px}
-.macro .mv span{font-size:12px;font-weight:500;color:var(--hero-sub)}
+.macro .mv span{display:block;font-size:12px;font-weight:500;color:var(--hero-sub);white-space:nowrap;margin-top:1px}.macro .mv{line-height:1.15;min-height:0}
 .bar{height:7px;border-radius:99px;background:var(--bar-track);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
 .bar.ov2{height:5px;margin-top:0;border-radius:0 0 99px 99px}.macro.over>.bar:not(.ov2){border-bottom-left-radius:0;border-bottom-right-radius:0}.macro.over>.bar:not(.ov2) i{border-radius:99px 99px 0 0}.bar.ov2 i{border-radius:0 0 99px 99px}.bar.ov2 i{background:var(--oc)}
@@ -373,7 +373,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chipsc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chipsc::-webkit-scrollbar{display:none}
 .chipsc .chip{flex:none;min-height:36px;padding:6px 12px;font-size:13.5px}
-.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.tblw{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{font-weight:700;color:var(--muted);text-align:right;padding:4px 6px;font-size:11.5px}.ctab td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ctab th:first-child,.ctab td:first-child{text-align:left;font-weight:700;white-space:nowrap}.aitext{font-size:15px;line-height:1.45}.aitext p{margin:0 0 8px}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
+.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.tblw{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{font-weight:700;color:var(--muted);text-align:right;padding:4px 6px;font-size:11.5px}.ctab td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ctab th:first-child,.ctab td:first-child{text-align:left;font-weight:700;white-space:nowrap}.aitext{font-size:15px;line-height:1.45}.aitext p{margin:0 0 8px}.aichip.on{background:var(--ink);color:var(--bg)}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
 .trrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .trgo{flex:1;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;min-height:60px}
 .trgo b{display:block;font-size:17px}.trgo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -1034,7 +1034,7 @@ function vToday(){
   </section>
   ${d.skip?statusCard(d):''}
   ${S.busy?`<div class="busy" role="status">${esc(S.busy)}</div>`:''}
-  ${true?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':'<button class="aichip" data-act="dayact" aria-label="Další možnosti dne">'+(d.skip?SKIPN[d.skip]+' ⋯':'⋯')+'</button>'}</div>`:''}
+  ${true?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':'<button class="aichip'+(d.skip==='cheat'?' on':'')+'" data-act="dayskip" data-v="cheat">🍕 Cheat day</button><button class="aichip'+(d.skip==='sick'?' on':'')+'" data-act="dayskip" data-v="sick">🤒 Nemoc</button><button class="aichip" data-act="dayact" aria-label="Další možnosti dne">⋯</button>'}</div>`:''}
   ${weekendHint}${hint}${(()=>{const R=S.profile.reports||{},ks=Object.keys(R).sort(),k=ks[ks.length-1];return(k&&S.profile.rseen!==k&&isToday)?'<section class="hint"><span>Týdenní report je hotový.</span><button class="btn small" data-act="tab" data-t="week">Zobrazit</button></section>':'';})()}
   <section class="card water compact"><div class="wrow"><span class="wl">💧 ${d.water}/${P.water}</span><div class="gl" role="group" aria-label="Voda, ${fmt1(d.water*0.25)} z ${fmt1(P.water*0.25)} l">${glasses}</div></div></section>
   ${(()=>{const lf=!d.entries.length&&!isLocked()?lastFullDay():null;return lf?`<div style="text-align:center;margin:0 0 12px"><button class="btn small" data-act="repeatday">↺ Zkopírovat jídla z ${shortDate(lf.k)}</button></div>`:'';})()}
@@ -1190,7 +1190,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 7 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 8 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -2077,7 +2077,7 @@ function vTTpl(){
   const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="tpledit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)}${t.ex.length?' · '+esc(t.ex.slice(0,3).map(x=>x.n).join(', '))+(t.ex.length>3?'…':''):' · zatím prázdný'}</small></button><button class="iconbtn" data-act="trstart" data-id="${esc(t.id)}" aria-label="Spustit trénink ${esc(t.name)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>`).join('');
   const have=T.tpls.map(t=>t.name);
   const pr=PRESETS.map((p,i)=>`<div class="trrow"><div class="trgo" style="cursor:default"><b>${esc(p.name)}</b><small>${cv(p.ex.length)} · ${esc(p.ex.slice(0,3).map(x=>x[0]).join(', '))}…</small></div><button class="chip" data-act="tplpreset" data-i="${i}"${have.includes(p.name)?' disabled style="opacity:.45"':''}>${have.includes(p.name)?'Máš':'Přidat'}</button></div>`).join('');
-  return `${pagehead('Tréninky',false)}<button class="btn" style="width:100%;margin:10px 0 8px" data-act="tplnew">+ Nový trénink</button><button class="btn ghost" style="width:100%;margin:0 0 4px" data-act="aiplan">✨ Sestavit plán s AI</button>
+  return `${pagehead('Tréninky',false)}<button class="btn" style="width:100%;margin:10px 0 8px" data-act="tplnew">+ Nový trénink</button><button class="btn ghost" style="width:100%;margin:0 0 4px" data-act="traiplan">✨ Sestavit plán s AI</button>
   ${tp?`<div class="lab" style="margin-top:14px">Moje tréninky</div>${tp}`:'<p class="sub" style="margin-top:12px">Zatím žádný vlastní trénink. Vytvoř si nový nebo si přidej hotový plán níže.</p>'}
   <div class="lab" style="margin-top:18px">Hotové plány (uprav si je po přidání)</div>${pr}`;
 }
@@ -2300,7 +2300,7 @@ Object.assign(ACT,{
   trmus(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;x.m=x.m===t.dataset.v?'':t.dataset.v;persist('profile');render();},
   tren(t){const l=TR().logs.find(x=>x.id===(SH&&SH.sum&&SH.sum.lid));if(!l)return;l.en=l.en===+t.dataset.v?0:+t.dataset.v;persist('profile');SH.sum.en=l.en;renderSheet();},
   trfb(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;x.f=x.f===t.dataset.v?'':t.dataset.v;if(x.f!=='b')x.pn='';persist('profile');render();},
-  aiplan(){if(!SAMPLE){toast('Nejdřív vlož Gemini klíč: Jídlo → Nastavení → AI poradce.');return;}openSheet({view:'tr_ai',goal:'Svalová hmota',days:'3',eq:'Posilovna',len:'60',note:'',res:null,busy:false,err:''});},
+  traiplan(){if(!SAMPLE){toast('Nejdřív vlož Gemini klíč: Jídlo → Nastavení → AI poradce.');return;}openSheet({view:'tr_ai',goal:'Svalová hmota',days:'3',eq:'Posilovna',len:'60',note:'',res:null,busy:false,err:''});},
   aiopt(t){if(!SH||SH.busy)return;SH[t.dataset.k]=t.dataset.v;renderSheet();},
   async aigo(){
     if(!SH||SH.busy||!SAMPLE)return;const sh=SH;sh.busy=true;sh.err='';sh.res=null;renderSheet();
