@@ -342,6 +342,38 @@ textarea.in{min-height:84px;resize:vertical}
 [data-skin="sky"]{--goalc:#E5530F}
 .trstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .trstats b{display:block;font-size:26px;line-height:1.1}.trstats span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+
+.fig{display:block;width:100%;height:auto}
+.thumb{flex:none;width:64px;height:52px;border-radius:14px;background:var(--surface2);overflow:hidden;display:grid;place-items:center}
+.thumb svg{width:100%;height:100%}
+.exrow{display:flex;align-items:center;gap:6px}
+.exrow .row{flex:1}
+.figbox{background:var(--surface2);border-radius:20px;padding:6px;margin-bottom:12px}
+.figbox .fig{max-height:230px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.tips{margin:6px 0 12px;padding:0;list-style:none}
+.tips li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.tips li:first-child{border-top:0}
+.tips li b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
+.exname{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.exname h3{margin:0}
+.exname .thumb{width:48px;height:40px;border-radius:12px}
+.tplx{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.tbody{flex:1;min-width:0}.tl1{display:flex;align-items:center;gap:6px}.tl2{display:flex;align-items:center;gap:6px;margin-top:8px}.kl{font-size:12.5px;color:var(--muted);margin-left:6px}.mvs{margin-left:auto;display:flex}
+.tplx:first-of-type{border-top:0}
+.tplx .tn{flex:1;min-width:0;font-weight:700;font-size:15px;text-align:left;background:none;border:0;color:var(--ink);font-family:inherit;padding:0}
+.tplx .tn small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.kst{display:flex;align-items:center;gap:2px}
+.kst button{width:34px;height:34px;border-radius:10px;border:0;background:var(--surface2);color:var(--ink);font-size:18px;font-weight:700}
+.kst b{min-width:24px;text-align:center}
+.mv{width:30px;height:32px;border-radius:10px;border:0;background:none;color:var(--muted);font-size:16px}
+.segs{display:flex;background:var(--surface2);border-radius:18px;padding:4px;margin:10px 0 4px}
+.segs button{flex:1;border:0;background:none;border-radius:14px;padding:10px;font:inherit;font-weight:700;color:var(--muted)}
+.segs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.chipsc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chipsc::-webkit-scrollbar{display:none}
+.chipsc .chip{flex:none;min-height:36px;padding:6px 12px;font-size:13.5px}
+.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
 .trrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .trgo{flex:1;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;min-height:60px}
 .trgo b{display:block;font-size:17px}.trgo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -394,10 +426,10 @@ a{color:var(--accent);font-weight:700}
 
 <nav class="nav" id="navt" hidden aria-label="Navigace tréninku">
   <button class="tb" data-act="tab" data-t="train" id="tt-train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg> Trénink</button>
-  <button class="tb" data-act="tab" data-t="thist" id="tt-thist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg> Historie</button>
+  <button class="tb" data-act="tab" data-t="ttpl" id="tt-ttpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Tréninky</button>
   <button class="plus" data-act="trplus" aria-label="Přidat cvik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button class="tb" data-act="tab" data-t="tprog" id="tt-tprog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/></svg> Progres</button>
-  <button class="tb" data-act="home" id="tt-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg> Domů</button>
+  <button class="tb" data-act="tab" data-t="tlib" id="tt-tlib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.5"/><path d="M12 8v6M7 10.5l5-1.5 5 1.5M9 21l3-7 3 7"/></svg> Cviky</button>
+  <button class="tb" data-act="tab" data-t="thist" id="tt-thist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg> Přehled</button>
 </nav>
 
 <div class="overlay" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -511,9 +543,9 @@ function normTrain(t){
   t=(t&&typeof t==='object')?t:{};
   const nn=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:'';};
   const sets=a=>(Array.isArray(a)?a:[]).slice(0,30).filter(Boolean).map(s=>({w:nn(s.w),r:nn(s.r),d:!!s.d}));
-  const exs=a=>(Array.isArray(a)?a:[]).slice(0,40).filter(x=>x&&x.n).map(x=>({n:String(x.n).slice(0,60),sets:sets(x.sets)}));
+  const exs=a=>(Array.isArray(a)?a:[]).slice(0,40).filter(x=>x&&x.n).map(x=>({n:String(x.n).slice(0,60),r:String(x.r||'').slice(0,12),sets:sets(x.sets)}));
   const o={tpls:[],logs:[],act:null,rest:90};
-  o.tpls=(Array.isArray(t.tpls)?t.tpls:[]).slice(0,30).filter(x=>x&&x.name&&Array.isArray(x.ex)).map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,40),ex:x.ex.slice(0,40).filter(e=>e&&e.n).map(e=>({n:String(e.n).slice(0,60),k:clamp(Math.round(+e.k)||3,1,12)}))}));
+  o.tpls=(Array.isArray(t.tpls)?t.tpls:[]).slice(0,30).filter(x=>x&&x.name&&Array.isArray(x.ex)).map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,40),ex:x.ex.slice(0,40).filter(e=>e&&e.n).map(e=>({n:String(e.n).slice(0,60),k:clamp(Math.round(+e.k)||3,1,12),r:String(e.r||'').slice(0,12)}))}));
   o.logs=(Array.isArray(t.logs)?t.logs:[]).slice(0,500).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>({id:String(x.id||uid()),date:x.date,name:String(x.name||'Trénink').slice(0,40),t0:+x.t0||0,t1:+x.t1||0,ex:exs(x.ex)}));
   if(t.act&&typeof t.act==='object'&&Array.isArray(t.act.ex))o.act={id:String(t.act.id||uid()),name:String(t.act.name||'Trénink').slice(0,40),t0:+t.act.t0||Date.now(),ex:exs(t.act.ex),rest:(t.act.rest&&+t.act.rest.end>0)?{end:+t.act.rest.end,dur:+t.act.rest.dur||90}:null};
   if([60,90,120,180,240].indexOf(+t.rest)>=0)o.rest=+t.rest;
@@ -1156,7 +1188,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 2 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 3 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -1195,9 +1227,9 @@ function applySkin(){document.documentElement.setAttribute('data-skin',S.profile
 function render(){
   applySkin();
   document.body.classList.toggle('locked-day',isLocked());
-  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='ai'?vAI():vSettings();
+  $('#view').innerHTML=S.sec==='home'?vHome():S.tab==='today'?vToday():S.tab==='menu'?vMenu():S.tab==='week'?vWeek():S.tab==='train'?vTrain():S.tab==='thist'?vTHist():S.tab==='tprog'?vTProg():S.tab==='ttpl'?vTTpl():S.tab==='ttpled'?vTTplEd():S.tab==='tlib'?vTLib():S.tab==='ai'?vAI():vSettings();
   $('#navf').hidden=S.sec!=='food';$('#navt').hidden=S.sec!=='train';
-  [['today','#tab-'],['menu','#tab-'],['week','#tab-'],['ai','#tab-'],['train','#tt-'],['thist','#tt-'],['tprog','#tt-']].forEach(a=>{const b=$(a[1]+a[0]);if(!b)return;const on=S.tab===a[0];b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  [['today','#tab-'],['menu','#tab-'],['week','#tab-'],['ai','#tab-'],['train','#tt-'],['ttpl','#tt-'],['tlib','#tt-'],['thist','#tt-']].forEach(a=>{const b=$(a[1]+a[0]);if(!b)return;const on=S.tab===a[0]||(a[0]==='thist'&&S.tab==='tprog')||(a[0]==='ttpl'&&S.tab==='ttpled');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   trAfter();
 }
 
@@ -1268,7 +1300,7 @@ function photoListHTML(){
 }
 function renderSheet(){
   const p=$('#panel');let h='';
-  if(String(SH.view||'').indexOf('tr_')===0){p.innerHTML=trSheet();if(SH.view==='tr_pick')setTimeout(()=>{const q=$('#trq');if(q)q.focus();},60);return;}
+  if(String(SH.view||'').indexOf('tr_')===0){p.innerHTML=trSheet();if(SH.view==='tr_pick')setTimeout(()=>{const q=$('#trq');if(q)q.focus();},60);if(SH.view==='tr_info')setTimeout(figAnimate,0);else if(FIGT){clearInterval(FIGT);FIGT=null;}return;}
   if(SH.view==='add'&&SH.tab==='search')syncUserFoods();
   if(SH.view==='add'){
     const rec=SH.recents,tplName=SH.tpl?typeName(SH.tpl).toLowerCase()+' menu':'';
@@ -1353,7 +1385,7 @@ function calcFood(){
 }
 function updSum(){const c=calcFood();$('#sum').innerHTML=`<b>${fmt(c.kcal)} kcal</b><span>B ${fmt1(c.p)} g · S ${fmt1(c.c)} g · T ${fmt1(c.f)} g</span>`;}
 function openSheet(s){SH=s;$('#sheet').hidden=false;document.body.classList.add('lock');renderSheet();if(SH.view==='add'&&SH.tab==='search'){const q=$('#q');if(q)setTimeout(()=>q.focus(),60);}}
-function closeSheet(){SH=null;$('#sheet').hidden=true;document.body.classList.remove('lock');}
+function closeSheet(){if(FIGT){clearInterval(FIGT);FIGT=null;}SH=null;$('#sheet').hidden=true;document.body.classList.remove('lock');}
 function toast(msg,fn,label){
   const t=$('#toast');clearTimeout(toast.t);undo=fn||null;
   t.innerHTML=`<span>${esc(msg)}</span>${fn?`<button data-act="undo">${esc(label||'Zpět')}</button>`:''}`;
@@ -1443,7 +1475,7 @@ const ACT={
   toggleedit(){S.editing=!S.editing;render();},
   home(){S.sec='home';UNLOCK=null;S.date=todayKey();S.editing=false;S.pick=false;render();window.scrollTo(0,0);},
   sec(t){S.sec=t.dataset.s;S.date=todayKey();S.editing=false;S.tab=S.sec==='train'?'train':'today';render();window.scrollTo(0,0);},
-  trplus(){if(!TR().act)ACT.trempty();ACT.trexadd();},
+  trplus(){if(!TR().act){const T=TR();T.act=newAct('Trénink',[]);persist('profile');}S.tab='train';render();openSheet({view:'tr_pick',mode:'act',q:'',g:''});},
   delday(t){
     const key=S.date,d=ensureDay(key),i=d.entries.findIndex(x=>x.id===t.dataset.id);if(i<0)return;
     let gone;withStatus(()=>{gone=d.entries.splice(i,1)[0];});
@@ -1453,7 +1485,7 @@ const ACT={
   infohit(){openSheet({view:'info'});},
   unlockday(){UNLOCK=S.date;render();toast('Úpravy dne zapnuty.');},
   lockday(){UNLOCK=null;S.editing=false;render();},
-  tab(t){S.sec=['train','thist','tprog'].indexOf(t.dataset.t)>=0?'train':'food';UNLOCK=null;if(t.dataset.t!=='today')S.date=todayKey();S.editing=false;S.tab=t.dataset.t;render();window.scrollTo(0,0);},
+  tab(t){S.sec=['train','thist','tprog','ttpl','ttpled','tlib'].indexOf(t.dataset.t)>=0?'train':'food';UNLOCK=null;if(t.dataset.t!=='today')S.date=todayKey();S.editing=false;S.tab=t.dataset.t;render();window.scrollTo(0,0);},
   closeday(){const d=ensureDay(S.date),key=S.date;d.closed=true;persist('d'+key);render();toast('Den ukončen a započítán do statistik.',()=>{ensureDay(key).closed=false;persist('d'+key);render();},'Zpět');},
   reopenday(){const d=ensureDay(S.date);d.closed=false;persist('d'+S.date);render();toast('Den je znovu otevřený.');},
   gotoday(t){UNLOCK=null;S.date=t.dataset.k;S.tab='today';S.pick=false;render();window.scrollTo(0,0);},
@@ -1726,6 +1758,229 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- trénink ---------- */
+const FIG=(function(){
+/* ---------- vlastní animované ilustrace cviků (postavička z boku, otočená doprava) ---------- */
+const FG={Lt:50,Lth:44,Lsh:42,Lft:14,Lua:28,Lfa:26,Ln:4,R:11,G:192};
+const fD=a=>{const r=a*Math.PI/180;return[Math.sin(r),Math.cos(r)];};
+const fP=(p,a,L)=>{const d=fD(a);return[p[0]+d[0]*L,p[1]+d[1]*L];};
+const fMix=(A,B,t)=>{const o={};for(const k in A){const a=A[k],b=B[k]==null?a:B[k];o[k]=Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):(typeof a==='number'?a+(b-a)*t:a);}for(const k in B)if(!(k in o))o[k]=B[k];return o;};
+const fEase=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/* stání: kotva kotníku, tělo vzpřímené, ruce dolů */
+const fS=o=>Object.assign({an:'ankle',ax:150,ta:180,th:0,sh:0,ua:0,fa:0},o);
+function fJoints(p){
+  let hip,sh,elb,wr;const ta=p.ta;
+  if(p.an==='wrist'){wr=p.wr;elb=fP(wr,p.fa+180,FG.Lfa);sh=fP(elb,p.ua+180,FG.Lua);hip=fP(sh,ta+180,FG.Lt);}
+  else if(p.an==='ankle'){const ank=[p.ax,FG.G-5-(p.up||0)],knee=fP(ank,p.sh+180,FG.Lsh);hip=fP(knee,p.th+180,FG.Lth);sh=fP(hip,ta,FG.Lt);if(p.shr)sh[1]-=p.shr;elb=fP(sh,p.ua,FG.Lua);wr=fP(elb,p.fa,FG.Lfa);}
+  else{hip=p.hip;sh=fP(hip,ta,FG.Lt);if(p.shr)sh[1]-=p.shr;elb=fP(sh,p.ua,FG.Lua);wr=fP(elb,p.fa,FG.Lfa);}
+  const knee=fP(hip,p.th,FG.Lth),ank=fP(knee,p.sh,FG.Lsh),toe=fP(ank,p.ft==null?90:p.ft,FG.Lft);
+  const th2=p.th2==null?p.th:p.th2,sh2=p.sh2==null?p.sh:p.sh2,knee2=fP(hip,th2,FG.Lth),ank2=fP(knee2,sh2,FG.Lsh),toe2=fP(ank2,p.ft==null?90:p.ft,FG.Lft);
+  const hd=fP(sh,p.ha==null?ta:p.ha,FG.Ln+FG.R);
+  return{hip:hip,sh:sh,elb:elb,wr:wr,knee:knee,ank:ank,toe:toe,knee2:knee2,ank2:ank2,toe2:toe2,hd:hd};
+}
+const fPt=a=>a[0].toFixed(1)+','+a[1].toFixed(1);
+const fLine=(pts,w,c,o)=>'<polyline points="'+pts.map(fPt).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>';
+const fGr='var(--muted)',fAc='var(--accent)',fInk='var(--ink)';
+const fFloor=()=>'<line x1="8" y1="'+(FG.G+1)+'" x2="312" y2="'+(FG.G+1)+'" stroke="'+fGr+'" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>';
+const fPlate=(c,r)=>'<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+r+'" fill="'+fInk+'" opacity=".85"/><circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+(r*.3).toFixed(1)+'" fill="var(--surface)"/>';
+const fDb=(c)=>'<rect x="'+(c[0]-8).toFixed(1)+'" y="'+(c[1]-5).toFixed(1)+'" width="16" height="10" rx="3" fill="'+fInk+'" opacity=".85"/>';
+const fRect=(x,y,w,h,r,o)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w+'" height="'+h+'" rx="'+(r==null?4:r)+'" fill="'+fGr+'" opacity="'+(o==null?.4:o)+'"/>';
+const fBar=(a,b,w)=>fLine([a,b],w||3,fGr,.9);
+function fBench(x1,x2,y){return fRect(x1,y,x2-x1,9,4,.45)+fRect(x1+12,y+9,5,FG.G-y-9,2,.35)+fRect(x2-17,y+9,5,FG.G-y-9,2,.35);}
+function fCable(J,top){ /* kladka na sloupku nahoře/dole + lano k ruce */
+  return fRect(top[0]-3,top[2]==null?34:top[2],6,FG.G-(top[2]==null?34:top[2]),2,.28)+'<circle cx="'+top[0]+'" cy="'+top[1]+'" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/>'+fLine([[top[0],top[1]],J.wr],1.8,fGr,.9);
+}
+/* vykreslení jedné fáze */
+var figSVG=function(pat,t,o){
+  o=o||{};const p=pat.f(t),J=fJoints(p),far=.42,sx=-5;
+  let s='';
+  if(pat.bg)s+=pat.bg(J,t,p);
+  if(!pat.nofloor)s+=fFloor();
+  const sh=J.sh,hip=J.hip;
+  /* vzdálené končetiny */
+  const mv=q=>[q[0]+sx,q[1]];
+  s+=fLine([mv(hip),mv(J.knee2),mv(J.ank2),mv(J.toe2)],8,fAc,far);
+  s+=fLine([mv(sh),mv(J.elb),mv(J.wr)],7,fAc,far);
+  /* tělo */
+  s+=fLine([hip,sh],15,fAc);
+  s+='<circle cx="'+J.hd[0].toFixed(1)+'" cy="'+J.hd[1].toFixed(1)+'" r="'+FG.R+'" fill="'+fAc+'"/>';
+  s+=fLine([hip,J.knee,J.ank,J.toe],9,fAc);
+  s+=fLine([sh,J.elb,J.wr],8,fAc);
+  s+='<circle cx="'+J.wr[0].toFixed(1)+'" cy="'+J.wr[1].toFixed(1)+'" r="4.5" fill="'+fInk+'" opacity=".9"/>';
+  if(pat.hold)s+=pat.hold(J,t,p);
+  if(pat.fg)s+=pat.fg(J,t,p);
+  return s;
+};
+const fSvg=(inner,cls)=>'<svg class="'+(cls||'fig')+'" viewBox="0 -40 320 250" role="img" aria-hidden="true">'+inner+'</svg>';
+const HB=(J)=>fPlate(J.wr,10);           /* velká činka z boku: kotouč */
+const HD=(J)=>fDb(J.wr);                  /* jednoručka */
+const HK=(J)=>'<circle cx="'+J.wr[0].toFixed(1)+'" cy="'+(J.wr[1]+8).toFixed(1)+'" r="8" fill="'+fInk+'" opacity=".85"/>'+fLine([[J.wr[0]-5,J.wr[1]+3],[J.wr[0],J.wr[1]-3],[J.wr[0]+5,J.wr[1]+3]],2.5,fInk,.9);
+const HH=(J)=>fRect(J.wr[0]-6,J.wr[1]-2,12,5,2,.9);   /* rukojeť */
+const HN=()=>'';
+
+/* ---------- vzory pohybu ---------- */
+const FP={};
+const fKF=(A,B,extra)=>Object.assign({f:t=>fMix(A,B,t)},extra||{});
+
+FP.curl=fKF(fS({ua:3,fa:12}),fS({ua:8,fa:168}),{hold:HB});
+FP.curlDb=fKF(fS({ua:3,fa:12}),fS({ua:8,fa:168}),{hold:HD});
+FP.curlCable=fKF(fS({ua:3,fa:12}),fS({ua:8,fa:168}),{hold:HH,bg:(J)=>fRect(228,60,6,132,2,.28)+'<circle cx="231" cy="186" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/>',fg:(J)=>fLine([[231,186],J.wr],1.8,fGr,.9)});
+FP.curlPreacher=fKF(fS({ta:165,ua:55,fa:70,ax:150}),fS({ta:165,ua:55,fa:170}),{hold:HB,bg:(J)=>fRect(158,118,46,8,4,.45)+fLine([[168,126],[186,190]],5,fGr,.3)});
+FP.hammer=fKF(fS({ua:3,fa:12}),fS({ua:8,fa:168}),{hold:HD});
+FP.triPush=fKF(fS({ta:172,ua:10,fa:170}),fS({ta:172,ua:10,fa:10}),{hold:HH,bg:(J)=>fRect(120,30,6,162,2,.28)+'<circle cx="123" cy="32" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/>',fg:(J)=>fLine([[123,32],J.wr],1.8,fGr,.9)});
+FP.ohp=fKF(fS({ua:22,fa:172}),fS({ua:176,fa:180}),{hold:HB});
+FP.ohpDb=fKF(fS({ua:22,fa:172}),fS({ua:176,fa:180}),{hold:HD});
+FP.lateral=fKF(fS({ua:3,fa:5}),fS({ua:88,fa:92}),{hold:HD});
+FP.front=fKF(fS({ua:3,fa:5}),fS({ua:92,fa:94}),{hold:HD});
+FP.shrug=fKF(fS({ua:0,fa:0,ha:180,shr:0}),fS({ua:0,fa:0,ha:180,shr:10}),{hold:HD});
+FP.upright=fKF(fS({ua:0,fa:0}),fS({ua:25,fa:200,ta:180}),{hold:HB});
+FP.deadlift=fKF(fS({ta:128,th:62,sh:-24,ua:6,fa:2,ax:140}),fS({ta:180,th:0,sh:0,ua:0,fa:0,ax:140}),{hold:HB});
+FP.rdl=fKF(fS({ta:180,th:4,sh:-4,ua:0,fa:0}),fS({ta:118,th:18,sh:-8,ua:4,fa:0}),{hold:HB});
+FP.squat=fKF(fS({ua:230,fa:60}),fS({ta:138,th:88,sh:-30,ua:230,fa:60}),{hold:(J)=>fBar([J.sh[0]-34,J.sh[1]-9],[J.sh[0]+34,J.sh[1]-9],3)+fPlate([J.sh[0]+2,J.sh[1]-9],11)});
+FP.goblet=fKF(fS({ua:55,fa:140}),fS({ta:150,th:90,sh:-28,ua:60,fa:150}),{hold:(J)=>fDb([J.wr[0],J.wr[1]])});
+FP.frontSquat=fKF(fS({ua:70,fa:140}),fS({ta:155,th:90,sh:-28,ua:75,fa:150}),{hold:HB});
+FP.row=fKF(fS({ta:115,th:16,sh:-16,ua:0,fa:0}),fS({ta:115,th:16,sh:-16,ua:262,fa:2}),{hold:HB});
+FP.rowDb=fKF(fS({ta:115,th:16,sh:-16,ua:0,fa:0}),fS({ta:115,th:16,sh:-16,ua:262,fa:2}),{hold:HD});
+/* lehy na lavici */
+const fLie=(o)=>Object.assign({an:'hip',hip:[200,152],ta:270,th:106,sh:4,ha:270},o);
+const fBn=(J)=>fBench(110,232,162);
+FP.bench=fKF(fLie({ua:180,fa:180}),fLie({ua:104,fa:180}),{bg:fBn,hold:HB});
+FP.benchDb=fKF(fLie({ua:180,fa:180}),fLie({ua:104,fa:180}),{bg:fBn,hold:HD});
+FP.fly=fKF(fLie({ua:180,fa:182}),fLie({ua:232,fa:240}),{bg:fBn,hold:HD});
+FP.skull=fKF(fLie({ua:180,fa:180}),fLie({ua:180,fa:262}),{bg:fBn,hold:HB});
+FP.pullover=fKF(fLie({ua:180,fa:180}),fLie({ua:262,fa:262}),{bg:fBn,hold:HD});
+/* šikmá lavice */
+const fInc=(o)=>Object.assign({an:'hip',hip:[200,150],ta:225,th:98,sh:6,ha:225},o);
+const fBnI=(J)=>fLine([[110,128],[200,160]],8,fGr,.45)+fRect(180,160,56,8,4,.45)+fRect(195,168,5,24,2,.35)+fRect(118,132,5,60,2,.3);
+FP.incline=fKF(fInc({ua:180,fa:180}),fInc({ua:118,fa:180}),{bg:fBnI,hold:HB});
+FP.inclineDb=fKF(fInc({ua:180,fa:180}),fInc({ua:118,fa:180}),{bg:fBnI,hold:HD});
+/* kliky: procedurální */
+function fPush(t,low){
+  const b=t,wx=232,wy=FG.G-3,ang=Math.PI*(1-b*.5)*0;
+  const ua=-(8+b*58),fa=18+b*30; /* loket dozadu a dolů */
+  return fMix({an:'wrist',wr:[wx,wy],ta:98,ua:182,fa:182,th:278,sh:278,ft:200,ha:100},{an:'wrist',wr:[wx,wy],ta:93,ua:-60+360,fa:200,th:273,sh:273,ft:200,ha:95},t);
+}
+FP.pushup={f:t=>fPush(t),nofloor:false};
+FP.dip=fKF({an:'wrist',wr:[190,96],ta:182,ua:0,fa:0,th:6,sh:-40,ha:182},{an:'wrist',wr:[190,96],ta:150,ua:300,fa:10,th:20,sh:-50,ha:150},{bg:(J)=>fRect(150,92,86,6,3,.55)+fRect(156,98,5,94,2,.3)+fRect(225,98,5,94,2,.3),nofloor:false});
+FP.pullup=fKF({an:'wrist',wr:[160,28],ta:180,ua:182,fa:180,th:8,sh:-35,ha:180},{an:'wrist',wr:[160,28],ta:180,ua:150,fa:20,th:8,sh:-35,ha:188},{bg:(J)=>fBar([100,26],[220,26],4)+fRect(98,26,5,166,2,.25)+fRect(217,26,5,166,2,.25)});
+FP.pulldown=fKF({an:'hip',hip:[170,150],ta:172,th:90,sh:0,ua:182,fa:182,ha:172},{an:'hip',hip:[170,150],ta:168,th:90,sh:0,ua:30,fa:190,ha:168},{bg:(J)=>fRect(120,60,6,132,2,.25)+fBar([100,28],[190,28],5)+fRect(160,160,50,9,4,.45)+fRect(180,128,24,9,4,.4)+fLine([[123,28],J.wr],1.8,fGr,.9)+fRect(120,26,76,4,2,.35),hold:(J)=>fBar([J.wr[0]-30,J.wr[1]-4],[J.wr[0]+30,J.wr[1]-4],4)});
+FP.seatedRow=fKF({an:'hip',hip:[150,150],ta:178,th:82,sh:12,ua:92,fa:92,ha:178},{an:'hip',hip:[150,150],ta:178,th:82,sh:12,ua:262,fa:20,ha:178},{bg:(J)=>fRect(120,156,70,8,4,.4)+fRect(250,170,60,12,4,.3)+fLine([[250,160],J.wr],1.8,fGr,.9),hold:HH});
+FP.facepull=fKF(fS({ta:178,ua:80,fa:84,ha:178}),fS({ta:178,ua:230,fa:100,ha:178}),{hold:HH,bg:(J)=>fRect(262,70,6,122,2,.28)+'<circle cx="265" cy="72" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/>',fg:(J)=>fLine([[265,72],J.wr],1.8,fGr,.9)});
+FP.reardelt=fKF(fS({ta:100,th:14,sh:-14,ua:2,fa:2}),fS({ta:100,th:14,sh:-14,ua:200,fa:205}),{hold:HD});
+FP.legPress=fKF({an:'hip',hip:[110,150],ta:222,th:134,sh:48,ua:140,fa:150,ha:222},{an:'hip',hip:[110,150],ta:222,th:108,sh:96,ua:140,fa:150,ha:222},{bg:(J)=>fLine([[70,120],[120,158]],10,fGr,.4)+fRect(100,160,26,8,4,.4)+fLine([[110,176],[300,86]],4,fGr,.2),fg:(J)=>fLine(perpAt(J.toe,J,0),12,fGr,.75)});
+function perpAt(q,J){const dx=J.toe[0]-J.knee[0],dy=J.toe[1]-J.knee[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;const c=[J.ank[0]+dx/l*10,J.ank[1]+dy/l*10];return[[c[0]-nx*26,c[1]-ny*26],[c[0]+nx*26,c[1]+ny*26]];}
+FP.legExt=fKF({an:'hip',hip:[130,128],ta:186,th:88,sh:2,ua:60,fa:90,ha:186},{an:'hip',hip:[130,128],ta:186,th:88,sh:86,ua:60,fa:90,ha:186},{bg:(J)=>fRect(116,134,52,9,4,.45)+fRect(104,76,9,62,4,.4)+fRect(128,144,6,48,2,.28)});
+FP.legCurl=fKF({an:'hip',hip:[150,150],ta:266,th:90,sh:92,ua:180,fa:180,ha:266,ft:90},{an:'hip',hip:[150,150],ta:266,th:90,sh:196,ua:180,fa:180,ha:266,ft:190},{bg:(J)=>fBench(70,230,158),nofloor:false});
+FP.seatLegCurl=fKF({an:'hip',hip:[130,128],ta:186,th:86,sh:20,ua:60,fa:90,ha:186},{an:'hip',hip:[130,128],ta:186,th:86,sh:-60,ua:60,fa:90,ha:186},{bg:(J)=>fRect(116,134,52,9,4,.45)+fRect(104,76,9,62,4,.4)});
+FP.hipThrust=fKF({an:'hip',hip:[150,174],ta:228,th:62,sh:6,ua:90,fa:90,ha:225},{an:'hip',hip:[150,132],ta:268,th:88,sh:0,ua:90,fa:90,ha:262},{bg:(J)=>fRect(66,148,48,26,8,.45)+fRect(72,174,5,18,2,.3),hold:(J)=>fPlate([J.hip[0],J.hip[1]-9],11)});
+FP.calf=fKF(fS({ua:0,fa:0,up:0,ft:90}),fS({ua:0,fa:0,up:12,ft:140}),{});
+FP.lunge=fKF(fS({ax:180,th:4,sh:-4,th2:4,sh2:-4}),fS({ax:196,th:84,sh:-12,th2:-30,sh2:-84,ft:90}),{hold:HD});
+FP.crunch=fKF({an:'hip',hip:[190,176],ta:268,th:102,sh:10,ua:240,fa:300,ha:268},{an:'hip',hip:[190,176],ta:230,th:102,sh:10,ua:210,fa:310,ha:226},{});
+FP.legRaise=fKF({an:'hip',hip:[170,176],ta:270,th:88,sh:88,ua:270,fa:270,ha:270,ft:90},{an:'hip',hip:[170,176],ta:270,th:176,sh:176,ua:270,fa:270,ha:270,ft:180},{});
+FP.hangRaise=fKF({an:'wrist',wr:[160,28],ta:182,ua:182,fa:180,th:4,sh:4,ha:182},{an:'wrist',wr:[160,28],ta:182,ua:182,fa:180,th:84,sh:84,ha:182},{bg:(J)=>fBar([110,26],[210,26],4)+fRect(108,26,5,166,2,.25)+fRect(207,26,5,166,2,.25)});
+FP.plank={f:t=>({an:'wrist',wr:[232,FG.G-4],ta:96,ua:2,fa:2,th:276,sh:276,ft:200,ha:96}),nofloor:false};
+
+/* ---------- opravy a doplnění ---------- */
+const fArmC='color-mix(in srgb,var(--accent) 58%,#000)';
+/* kliky přes IK: ruce na zemi, chodidla na zemi */
+function fPushPose(ua,fa,knees){
+  const W=[236,FG.G-3];
+  const S=[W[0]-FG.Lua*fD(ua)[0]-FG.Lfa*fD(fa)[0],W[1]-FG.Lua*fD(ua)[1]-FG.Lfa*fD(fa)[1]];
+  const Lb=FG.Lt+FG.Lth+FG.Lsh,dy=(FG.G-5)-S[1],ph=Math.asin(Math.min(1,dy/Lb))*180/Math.PI;
+  const hip=fP(S,270+ph,FG.Lt);
+  return{an:'hip',hip:hip,ta:90+ph,th:270+ph,sh:270+ph,ua:ua,fa:fa,ft:200,ha:90+ph+8};
+}
+FP.pushup={f:t=>fPushPose(0+t*300-0*t,0+t*60),nofloor:false};
+FP.pushup.f=t=>fPushPose(t<1?(t*(300-360)+360)%360:300,t*60);
+FP.pushup.f=t=>{const ua=360-t*60;return fPushPose(ua%360,t*60);};
+FP.plank={f:t=>fPushPose(0,0),nofloor:false};
+FP.pullup=fKF({an:'wrist',wr:[160,-8],ta:180,ua:180,fa:180,th:8,sh:-35,ha:180},{an:'wrist',wr:[160,-8],ta:180,ua:25,fa:165,th:8,sh:-35,ha:184},{bg:(J)=>fBar([96,-8],[224,-8],4)+fRect(94,-8,5,200,2,.22)+fRect(221,-8,5,200,2,.22)});
+FP.hangRaise=fKF({an:'wrist',wr:[160,-8],ta:180,ua:180,fa:180,th:4,sh:4,ha:180},{an:'wrist',wr:[160,-8],ta:176,ua:180,fa:180,th:84,sh:84,ha:176},{bg:(J)=>fBar([110,-8],[210,-8],4)+fRect(108,-8,5,200,2,.22)+fRect(207,-8,5,200,2,.22)});
+FP.dip=fKF({an:'wrist',wr:[160,100],ta:180,ua:0,fa:0,th:8,sh:-40,ha:180},{an:'wrist',wr:[160,100],ta:162,ua:300,fa:60,th:20,sh:-50,ha:160},{bg:(J)=>fRect(124,102,74,6,3,.55)+fRect(130,108,5,84,2,.3)+fRect(187,108,5,84,2,.3)});
+FP.hipThrust=fKF({an:'ankle',ax:205,ta:232,th:125,sh:15,ua:90,fa:90,ha:228},{an:'ankle',ax:205,ta:262,th:92,sh:2,ua:90,fa:90,ha:258},{bg:(J)=>fRect(70,146,64,10,4,.45)+fRect(80,156,5,36,2,.3)+fRect(120,156,5,36,2,.3),hold:(J)=>fPlate([J.hip[0]+2,J.hip[1]-10],11)});
+FP.crunch=fKF({an:'hip',hip:[190,171],ta:268,th:120,sh:20,ua:240,fa:300,ha:268},{an:'hip',hip:[190,171],ta:236,th:120,sh:20,ua:215,fa:300,ha:228},{});
+FP.lunge=fKF(fS({ax:170,th:4,sh:-4,th2:4,sh2:-4}),fS({ax:198,th:84,sh:-12,th2:-30,sh2:-84,ft:90}),{hold:HD,farFull:true});
+FP.legRaise=fKF({an:'hip',hip:[120,176],ta:270,th:88,sh:88,ua:270,fa:270,ha:270,ft:90},{an:'hip',hip:[120,176],ta:270,th:178,sh:178,ua:270,fa:270,ha:270,ft:180},{});
+/* mrtvý tah: spodní poloha dopočtena numericky */
+(function(){
+  let best=null;
+  for(let ta=95;ta<=140;ta+=3)for(let th=40;th<=100;th+=4)for(let sh=-50;sh<=-8;sh+=4){
+    const j=fJoints(fS({ta:ta,th:th,sh:sh,ua:0,fa:0,ax:140}));
+    const cost=Math.abs(j.wr[1]-(FG.G-12))*2+Math.abs(j.wr[0]-148)*1+(j.sh[1]<j.hip[1]-5?0:50)+(Math.abs(th-82)+Math.abs(ta-118))*.05;
+    if(!best||cost<best.c)best={c:cost,ta:ta,th:th,sh:sh};
+  }
+  FP.deadlift=fKF(fS({ta:best.ta,th:best.th,sh:best.sh,ua:0,fa:0,ax:140}),fS({ta:180,th:0,sh:0,ua:0,fa:0,ax:140}),{hold:HB});
+})();
+/* pohled zepředu */
+function fvJ(p){
+  const hip=[160,108],sh=[160,58],o=p.leg||0,s=p.sy||0;
+  const arm=(sg)=>{const s0=[160+sg*15,60-(p.shr||0)];const e=[s0[0]+sg*FG.Lua*fD(p.ua)[0],s0[1]+FG.Lua*fD(p.ua)[1]];const w=[e[0]+sg*FG.Lfa*fD(p.fa)[0],e[1]+FG.Lfa*fD(p.fa)[1]];return{s:s0,e:e,w:w};};
+  const leg=(sg)=>{const h0=[160+sg*8,108];const a=[160+sg*(8+o),FG.G-5];return{h:h0,k:[ (h0[0]+a[0])/2, (h0[1]+a[1])/2 ],a:a};};
+  return{hip:hip,sh:sh,L:arm(-1),R:arm(1),l:leg(-1),r:leg(1),hd:[160,38]};
+}
+function fvSVG(pat,t){
+  const p=pat.f(t),J=fvJ(p);let s=pat.nofloor?'':fFloor();
+  if(pat.bg)s+=pat.bg(J,t,p);
+  [J.l,J.r].forEach(l=>{s+=fLine([l.h,l.k,l.a],10,fAc);});
+  s+=fLine([[148,60],[172,60]],8,fAc)+fLine([J.sh,J.hip],17,fAc);
+  s+='<circle cx="160" cy="'+J.hd[1]+'" r="'+FG.R+'" fill="'+fAc+'"/>';
+  [J.L,J.R].forEach(a=>{s+=fLine([a.s,a.e,a.w],8,fArmC);s+=pat.hold?pat.hold(a):'';});
+  if(pat.fg)s+=pat.fg(J,t,p);
+  return s;
+}
+FP.lateral={f:t=>fMix({ua:6,fa:8},{ua:84,fa:88},t),view:'f',hold:a=>fDb(a.w)};
+FP.crossover={f:t=>fMix({ua:150,fa:120},{ua:35,fa:12},t),view:'f',hold:a=>fRect(a.w[0]-5,a.w[1]-3,10,6,2,.9),bg:(J)=>fRect(36,20,6,172,2,.25)+fRect(278,20,6,172,2,.25)+'<circle cx="39" cy="22" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/><circle cx="281" cy="22" r="6" fill="none" stroke="'+fGr+'" stroke-width="3"/>',fg:(J)=>fLine([[39,22],J.L.w],1.6,fGr,.9)+fLine([[281,22],J.R.w],1.6,fGr,.9)};
+FP.pecdeck={f:t=>fMix({ua:105,fa:95},{ua:62,fa:30},t),view:'f',hold:()=>'',bg:(J)=>fRect(120,86,80,12,6,.4)+fRect(150,98,20,94,4,.28)};
+FP.reverseFly={f:t=>fMix({ua:32,fa:20},{ua:94,fa:96},t),view:'f',hold:a=>fDb(a.w),bg:()=>fRect(120,86,80,12,6,.4)};
+FP.abduct={f:t=>fMix({leg:6,ua:10,fa:10},{leg:42,ua:10,fa:10},t),view:'f',bg:()=>fRect(120,112,80,10,5,.4)+fRect(146,122,28,70,4,.25),hold:()=>''};
+FP.adduct={f:t=>fMix({leg:42,ua:10,fa:10},{leg:6,ua:10,fa:10},t),view:'f',bg:()=>fRect(120,112,80,10,5,.4)+fRect(146,122,28,70,4,.25),hold:()=>''};
+FP.sidebend={f:t=>fMix({ua:3,fa:3},{ua:3,fa:3,shr:0},t),view:'f',hold:a=>fDb(a.w)};
+/* přepsat figSVG: tmavší ruce, vzdálená noha plná u výpadu, pohled zepředu */
+const _figSVG0=figSVG;
+figSVG=function(pat,t,o){
+  if(pat.view==='f')return fvSVG(pat,t);
+  const p=pat.f(t),J=fJoints(p),far=pat.farFull?1:.42,sx=pat.farFull?0:-5;
+  let s='';
+  if(pat.bg)s+=pat.bg(J,t,p);
+  if(!pat.nofloor)s+=fFloor();
+  const sh=J.sh,hip=J.hip,mv=q=>[q[0]+sx,q[1]];
+  s+=fLine([mv(hip),mv(J.knee2),mv(J.ank2),mv(J.toe2)],8,pat.farFull?'color-mix(in srgb,var(--accent) 72%,#000)':fAc,far);
+  s+=fLine([mv(sh),mv(J.elb),mv(J.wr)],7,fArmC,.5);
+  s+=fLine([hip,sh],15,fAc);
+  s+='<circle cx="'+J.hd[0].toFixed(1)+'" cy="'+J.hd[1].toFixed(1)+'" r="'+FG.R+'" fill="'+fAc+'"/>';
+  s+=fLine([hip,J.knee,J.ank,J.toe],9,fAc);
+  s+=fLine([sh,J.elb,J.wr],8,fArmC);
+  s+='<circle cx="'+J.wr[0].toFixed(1)+'" cy="'+J.wr[1].toFixed(1)+'" r="4.5" fill="'+fInk+'" opacity=".9"/>';
+  if(pat.hold)s+=pat.hold(J,t,p);
+  if(pat.fg)s+=pat.fg(J,t,p);
+  return s;
+};
+const fSvg2=(inner,cls)=>'<svg class="'+(cls||'fig')+'" viewBox="0 -40 320 250" role="img" aria-hidden="true">'+inner+'</svg>';
+
+return{FP:FP,figSVG:figSVG,fSvg:fSvg};})();
+const LIBTXT="bench|Hrudník|Velká činka|Bench press|Základní tlak vleže na rovné lavici. Činku spouštíš ke spodní části hrudníku a vytlačuješ nahoru.|Lopatky stáhni k sobě a dolů a drž je tak celou sérii;Zápěstí nad lokty, činka se spouští ke spodní části hrudníku;Chodidla pevně na zemi, zadek zůstává na lavici\nincline|Hrudník|Velká činka|Bench press na šikmé lavici|Tlak na lavici nastavené na zhruba 30 stupňů. Víc zatěžuje horní část hrudníku.|Sklon max. 30 až 35°, jinak přebírají ramena;Činku spouštěj na horní část hrudníku;Lokty netlač do široka, drž je asi 45° od těla\nbenchDb|Hrudník|Jednoručky|Tlaky s jednoručkami|Tlak s jednoručkami vleže na rovné lavici. Větší rozsah pohybu a každá ruka pracuje zvlášť.|Dole nech lokty klesnout těsně pod úroveň lavice;Nahoře ruce spojuj nad hrudníkem, ne tlač do stran;Jednoručky veď po stejné dráze, ať se nehoupou\ninclineDb|Hrudník|Jednoručky|Tlaky s jednoručkami na šikmé lavici|Tlak s jednoručkami na šikmé lavici. Zaměřuje se na horní hrudník.|Sklon lavice 30°;Zápěstí drž rovně nad předloktím;Spouštěj pomalu, 2 až 3 sekundy\nfly|Hrudník|Jednoručky|Rozpažky|Rozpažování s jednoručkami vleže. Izolovaný cvik na protažení a práci hrudníku.|Lokty lehce pokrčené a stále ve stejném úhlu;Ruce spouštěj jen tak hluboko, aby bylo příjemné protažení;Nahoře ruce spoj jako při objetí stromu\ncrossover|Hrudník|Kladka|Překřižování na kladkách|Stahování lan z horních kladek před tělo. Dobrá izolace hrudníku s trvalým napětím.|Lehký předklon a pevný postoj;Lokty lehce pokrčené, pohyb vychází z ramen;Na konci ruce lehce zkřiž a vteřinu drž\npecdeck|Hrudník|Stroj|Pec deck (peck deck)|Stroj na přivádění paží před hrudník. Bezpečný izolační cvik pro hrudník.|Nastav sedák tak, aby byly lokty ve výšce hrudníku;Zády tiskni do opěrky, ramena stáhni dolů;Závaží vracej pomalu, bez cuknutí\nbench|Hrudník|Stroj|Tlak na hrudník (stroj)|Tlak vsedě na stroji. Vhodný pro začátečníky a pro dotlačení do únavy bez pomoci parťáka.|Rukojeti ve výšce středu hrudníku;Záda a hlava opřené, lopatky stažené;Lokty nahoře úplně nezamykej\npushup|Hrudník|Vlastní váha|Kliky|Klasické kliky. Tělo drží v jedné přímce od hlavy po paty.|Tělo v pevné lince, břicho a hýždě zatnuté;Lokty asi 45° od těla, ne do široka;Hrudník dolů až těsně nad zem\ndip|Hrudník|Vlastní váha|Dipy|Kliky na bradlech nebo na lavici. S předklonem víc zapojují hrudník, vzpřímeně triceps.|Pro hrudník se lehce předkloň;Spouštěj se jen do pohodlného úhlu v ramenou;Ramena stáhni dolů, ne ke krku\npullover|Hrudník|Jednoručky|Pullover s jednoručkou|Přetažení jednoručky za hlavu vleže. Protahuje a zapojuje hrudník i široký sval zádový.|Lokty lehce pokrčené a stále stejně;Dole nech hrudník otevřít, ale nepřeprni záda;Jednoručku drž oběma rukama\npullup|Záda|Vlastní váha|Shyby|Shyby nadhmatem. Jeden z nejlepších cviků na široká záda.|Začni stažením lopatek dolů, až potom tahej lokty;Brada nad tyč bez kopání nohama;Dole se úplně natáhni a nezhoupni\npulldown|Záda|Kladka|Stahování horní kladky|Stahování tyče k horní části hrudníku vsedě. Alternativa shybů.|Tyč táhni k horní části hrudníku, ne za hlavu;Lokty jdou dolů a k bokům;Lehce se předkloň, hrudník vystrčený\nseatedRow|Záda|Kladka|Přitahování spodní kladky|Přitahování držadla vsedě k břichu. Střed zad a lopatky.|Záda rovná, nehoupej se vpřed a vzad;Držadlo táhni k pupku a lokty podél těla;Na konci stáhni lopatky k sobě\nrow|Záda|Velká činka|Přítahy v předklonu|Přítahy činky v předklonu. Základní cvik na sílu zad.|Záda rovná, předklon asi 45°;Činku táhni k pupku;Nestoupej si zpět, nepoužívej švih\nrowDb|Záda|Jednoručky|Přítahy jednoručky|Přítahy jednoručky jednou rukou s oporou o lavici.|Záda rovnoběžně se zemí a bez rotace;Loket táhni vzad ke kyčli, ne do strany;Dole nech lopatku se natáhnout\nseatedRow|Záda|Stroj|Přítahy na stroji vsedě|Přítahy na stroji s opěrkou hrudníku. Stabilní, vhodné pro objem.|Hrudník opři a nezvedej ramena;Táhni lokty co nejvíc vzad;Dole nech záda volně natáhnout\ndeadlift|Záda|Velká činka|Mrtvý tah|Zvedání činky ze země do vzpřímeného postoje. Celý zadní řetězec, záda a nohy.|Činka u holení po celou dobu;Záda rovná, hrudník vzhůru, nádech do břicha;Zvedej tlakem nohou do země, hýždě a záda ve stejném tempu\ndeadlift|Záda|Velká činka|Mrtvý tah s hex tyčí|Mrtvý tah v hex (trap) tyči. Přívětivější na záda než klasický.|Stoupni si doprostřed tyče;Hrudník vzhůru, záda rovná;Odraz nohama a tyč drž těsně u těla\nrdl|Záda|Velká činka|Hyperextenze|Zpevnění spodních zad a hýždí na hyperextenzní lavici.|Pohyb vychází z kyčlí, ne z ohýbání zad;Nahoře nezaklánět záda přes rovnou linii;Pomalu dolů, tělem nehoupej\nfacepull|Ramena|Kladka|Face pull|Přítahy lana k obličeji. Zadní ramena a stabilita lopatek.|Kladka ve výšce očí nebo trochu nad;Lokty tahej do stran a vzad;Nepřitahuj tělem, drž pevný postoj\nshrug|Záda|Jednoručky|Shrugy|Zdvihy ramen s jednoručkami. Zaměřené na trapézy.|Zvedej ramena přímo vzhůru, ne kroužit;Nahoře vteřinu zadrž;Paže drž rovné a uvolněné\nsquat|Nohy|Velká činka|Dřep|Dřep s činkou na zádech. Základ pro sílu a hmotu nohou.|Kolena míří stejným směrem jako špičky;Záda rovná, nádech a zpevni břicho;Jdi aspoň do paralelní polohy, pokud ti to mobilita dovolí\nfrontSquat|Nohy|Velká činka|Přední dřep|Dřep s činkou vpředu na ramenou. Víc zapojuje přední stehna a trup.|Lokty vysoko, činka leží na ramenou;Trup co nejvzpřímenější;Kolena dopředu přes špičky bez propadání\ngoblet|Nohy|Jednoručky|Goblet dřep|Dřep s jednoručkou nebo kettlebellem u hrudníku. Skvělý pro naučení techniky.|Závaží drž u hrudníku a lokty uvnitř kolen;Patami tlač do podlahy;Trup vzpřímeně, nahoře zatni hýždě\nlunge|Nohy|Jednoručky|Bulharský dřep|Dřep na jedné noze se zadní nohou opřenou o lavici. Silná práce na stehna a hýždě.|Přední noha dostatečně daleko od lavice;Trup lehce předkloněný pro hýždě, vzpřímený pro stehna;Zadní nohou jen pomáhej\nlunge|Nohy|Jednoručky|Výpady|Výpady vpřed nebo vzad s jednoručkami. Jednostranná práce nohou.|Krok dostatečně dlouhý, předním kolenem neutíkej;Trup vzpřímený;Odraz přední nohou, ne zadní\nlunge|Nohy|Velká činka|Výpady s činkou|Výpady s činkou na zádech.|Krok dostatečně dlouhý;Zadní koleno k zemi bez dopadu;Činku drž pevně na zádech\nlegPress|Nohy|Stroj|Leg press|Tlak nohama na stroji. Bezpečný způsob jak zatížit stehna a hýždě.|Spodní záda drž na opěrce;Kolena do stran jako špičky, nepropadej do vnitř;Nahoře kolena úplně nezamykej\nlegExt|Nohy|Stroj|Předkopávání|Natahování nohou vsedě na stroji. Izolace přední části stehen.|Nahoře zatni stehno a vteřinu drž;Dolů pomalu, ne pustit závaží;Koleno ve stejné ose jako osa stroje\nlegCurl|Nohy|Stroj|Zakopávání|Zakopávání vleže na stroji. Zadní strana stehen.|Boky tlač do lavice, nezvedej je;Pomalu dolů 2 až 3 sekundy;Plný rozsah pohybu\nseatLegCurl|Nohy|Stroj|Zakopávání vsedě|Zakopávání nohou vsedě na stroji. Zadní strana stehen s lepším protažením.|Sedák nastav tak, aby osa stroje byla u kolen;Zatni až do úplného ohnutí;Nahoru se nehoupej\nrdl|Hýždě|Velká činka|Rumunský mrtvý tah|Mrtvý tah s téměř nataženými koleny. Zadní strana stehen a hýždě.|Zadek posouvej dozadu, kolena lehce pokrčená;Činka klouže po stehnech;Záda rovná, hlava v prodloužení páteře\nrdl|Hýždě|Jednoručky|Rumunský mrtvý tah s jednoručkami|Jednoručky místo činky. Příjemné pro začátečníky.|Zadek dozadu, záda rovná;Jednoručky u nohou;Nahoře zatni hýždě\nhipThrust|Hýždě|Velká činka|Hip thrust|Zvedání pánve s činkou s oporou zad o lavici. Nejlepší cvik na hýždě.|Brada lehce přitažená, pohled vpřed;Nahoře zatni hýždě a vteřinu drž;Chodidla tak, aby na vrcholu byla holeně svisle\nhipThrust|Hýždě|Vlastní váha|Hip thrust bez závaží|Zvedání pánve bez závaží. Dobrý začátek nebo nácvik.|Paty tlač do země;Nahoře pevně zatni hýždě;Neprohýbej bedra, jde o hýždě\nabduct|Hýždě|Stroj|Odtahování nohou na stroji|Roznožování na stroji vsedě. Zevní strana hýždí.|Opři se zády a nehoupej se;Pomalu a v plném rozsahu;Lehčí váha, vyšší opakování\nadduct|Nohy|Stroj|Přitahování nohou na stroji|Přivádění nohou na stroji vsedě. Vnitřní strana stehen.|Pohyb hladce bez švihu;Nastav rozsah bez bolesti;Střední váha, vyšší opakování\ncalf|Lýtka|Stroj|Výpony|Výpony na špičky ve stoje na stroji nebo se závažím.|Dole nech patu propadnout pro plné protažení;Nahoře vteřinu zadrž;Kolena nechej mírně pokrčená\ncalf|Lýtka|Jednoručky|Výpony s jednoručkami|Výpony na špičky s jednoručkami na stupínku.|Použij stupínek pro větší rozsah;Pomalý pohyb, nahoře pauza;Opři se o zeď pro rovnováhu\ncalf|Lýtka|Vlastní váha|Výpony na jedné noze|Výpony na jedné noze s vlastní váhou.|Drž se pro rovnováhu;Pohyb v plném rozsahu;Pomalu nahoru i dolů\nohp|Ramena|Velká činka|Tlak nad hlavu|Tlak činky ve stoje nad hlavu. Základ pro silná ramena.|Hýždě a břicho zatni, nezaklánět se;Hlavu předsuň, když činka míjí obličej, pak ji vrať do osy;Činku tlač přímo nad temeno\nohpDb|Ramena|Jednoručky|Tlak s jednoručkami v sedě|Tlak s jednoručkami vsedě nad hlavu. Stabilnější než ve stoje.|Opři záda, ne se prohýbej;Jednoručky jdou přímo nahoru;Dole lokty těsně pod úrovní ramen\nlateral|Ramena|Jednoručky|Upažování|Upažování s jednoručkami do úrovně ramen. Boční hlavice deltů.|Lokty lehce pokrčené a vedou pohyb;Jdi jen do výšky ramen;Lehčí váha, žádný švih\nfront|Ramena|Jednoručky|Předpažování|Předpažování s jednoručkami do úrovně očí. Přední hlavice ramen.|Pohyb pomalý bez houpání;Do výšky ramen;Lehká až střední váha\nupright|Ramena|Velká činka|Přítahy činky k bradě|Přítahy činky ke hrudníku podél těla. Ramena a trapézy.|Úchop o něco širší než ramena;Lokty vedou pohyb a nejsou nikdy pod zápěstím;Činka zůstává těsně u těla\nreverseFly|Ramena|Jednoručky|Rozpažování v předklonu|Rozpažování s jednoručkami v předklonu. Zadní ramena.|Záda rovná, předklon;Lokty lehce pokrčené;Pohyb táhni lopatkami, ne rukama\nreverseFly|Ramena|Stroj|Zadní ramena na stroji|Reverse fly na pec-deck stroji. Zadní hlavice ramen.|Hrudník opři o opěrku;Lehčí váha, čistý pohyb;Paže drž v úrovni ramen\ncurl|Biceps|Velká činka|Biceps s činkou|Zdvihy činky předloktím. Klasický cvik na biceps.|Lokty drž u těla;Nehoupej se tělem;Dole se plně narovnej\ncurlDb|Biceps|Jednoručky|Biceps s jednoručkami|Střídavé nebo současné zdvihy jednoručkami.|Dlaně nahoru po celou dobu;Lokty u těla;Pomalu dolů\nhammer|Biceps|Jednoručky|Kladivové bicepsy|Zdvihy jednoručkami s dlaněmi k sobě. Biceps a brachioradialis.|Palce nahoru po celou dobu;Lokty u těla;Bez švihu\ncurl|Biceps|EZ tyč|Biceps s EZ tyčí|Zdvihy EZ tyče. Šetrnější k zápěstím.|Úchop v zahnutých částech;Lokty u těla;Pomalu dolů\ncurlPreacher|Biceps|EZ tyč|Biceps na lavici (preacher)|Zdvihy na lavici s opěrkou paží. Izolace bicepsu.|Paže plně na opěrce;Dole se úplně nenatahuj, chráníš tím lokty;Pomalu dolů\ncurlCable|Biceps|Kladka|Biceps na kladce|Zdvihy s lanem nebo tyčí na spodní kladce. Stálé napětí.|Lokty u těla;Nahoře zatni biceps;Kontrolovaně dolů\ntriPush|Triceps|Kladka|Triceps stahování|Stahování lana nebo tyče na horní kladce.|Lokty u těla, nehýbou se;Dole se plně natáhni;Nahoru nepřekračuj pravý úhel\nskull|Triceps|EZ tyč|Francouzský tlak|Natahování paží vleže s EZ tyčí. Izolace tricepsu.|Lokty míří ke stropu a nerozjíždějí se;Spouštěj tyč k čelu nebo za hlavu;Lehčí váha, čistá technika\nskull|Triceps|Jednoručky|Triceps nad hlavou|Natahování paží s jednoručkou za hlavou. Protažení dlouhé hlavy tricepsu.|Lokty blízko hlavy;Záda rovná, nezaklánět;Plný rozsah\ndip|Triceps|Vlastní váha|Dipy na lavici|Kliky zády k lavici. Triceps s vlastní vahou.|Záda blízko lavice;Lokty směřují dozadu;Jen do pohodlné hloubky\nbench|Triceps|Velká činka|Bench press úzkým úchopem|Tlak úzkým úchopem. Silný cvik na triceps i hrudník.|Úchop na šířku ramen;Lokty u těla;Činka k dolní části hrudníku\ncrunch|Břicho|Vlastní váha|Zkracovačky|Zkracovačky vleže. Přímé břišní svaly.|Bedra tlač k zemi;Zvedej jen horní záda, ne tahat za krk;Pomalu dolů\nlegRaise|Břicho|Vlastní váha|Zvedání nohou vleže|Zvedání nohou vleže. Dolní část břicha.|Bedra drž na zemi;Nohy dolů jen k podlaze nad zem;Pohyb pomalu\nhangRaise|Břicho|Vlastní váha|Zvedání nohou ve visu|Zvedání nohou ve visu na hrazdě. Silné břicho a úchop.|Nehoupej se;Zvedej pánev, ne jen nohy;Pomalu dolů\nplank|Břicho|Vlastní váha|Plank|Statická poloha na předloktích nebo rukou. Pevný střed těla.|Tělo v jedné linii;Břicho a hýždě zatnuté;Dýchej klidně\nsidebend|Břicho|Jednoručky|Úklony s jednoručkou|Úklony do strany s jednoručkou. Šikmé břišní svaly.|Pohyb jen do strany;Nepřeháněj váhu;Pomalu a v kontrole\nsquat|Nohy|Stroj|Dřep na multipressu (Smith)|Dřep ve vedené činkové kleci. Stabilní, vhodný pro začátečníky i dopracování do únavy.|Nohy trochu před tělem, záda opřená;Kolena míří jako špičky;Jdi aspoň do paralelní polohy\nsquat|Nohy|Stroj|Hack dřep|Dřep na šikmém stroji. Přední strana stehen.|Záda a hýždě opři o opěrku;Paty zůstávají na plošině;Kolena nezamykej nahoře\nohpDb|Ramena|Stroj|Tlak na ramena (stroj)|Tlak nad hlavu na stroji. Bezpečný a jednoduchý.|Opři záda, bedra přilož;Tlač přímo nahoru;Dole lokty těsně pod rameny\nlateral|Ramena|Kladka|Upažování na kladce|Upažování jednou rukou na spodní kladce. Stálé napětí v boční hlavici.|Lokty lehce pokrčené;Jdi do výšky ramen;Tělo se nehoupe\npulldown|Záda|Kladka|Stahování úzkým úchopem|Stahování V-držadla k hrudníku. Spodní a střední záda.|Držadlo táhni k horní části hrudníku;Lokty podél těla;Nahoře zatáhni lopatky\ncurlDb|Biceps|Jednoručky|Biceps na šikmé lavici|Zdvihy jednoručkami vsedě na šikmé lavici. Plné protažení bicepsu.|Lokty zůstávají za tělem;Dole se úplně natáhni;Lehčí váha, pomalu\ncalf|Lýtka|Stroj|Výpony vsedě|Výpony vsedě na stroji. Hlavně plochý lýtkový sval.|Plný rozsah a pauza nahoře;Dole protažení;Pomalu a bez švihu\nhangRaise|Břicho|Vlastní váha|Zdvihy kolen ve visu|Přitahování kolen k hrudníku ve visu. Lehčí varianta zvedání nohou.|Nehoupej se;Zvedej pánev;Pomalu dolů\ngoblet|Nohy|Kettlebell|Goblet dřep s kettlebellem|Dřep s kettlebellem u hrudníku.|Kettlebell u hrudníku, lokty dovnitř;Hrudník vzhůru;Paty na zemi\nrdl|Hýždě|Kettlebell|Rumunský mrtvý tah s kettlebellem|Rumunský mrtvý tah s kettlebellem. Zadní strana stehen a hýždě.|Zadek dozadu, záda rovná;Kettlebell blízko nohou;Nahoře zatni hýždě";
+const LIB=LIBTXT.split('\n').map((l,i)=>{const a=l.split('|');return{i:i,pat:a[0],g:a[1],eq:a[2],n:a[3],d:a[4],t:a[5].split(';')};});
+const LIBN={};LIB.forEach(x=>{LIBN[x.n]=x;});
+const LGROUPS=['Hrudník','Záda','Ramena','Biceps','Triceps','Nohy','Hýždě','Lýtka','Břicho'],LEQ=['Velká činka','Jednoručky','Stroj','Kladka','Vlastní váha','EZ tyč','Kettlebell'];
+const PRESETS=[
+ {name:'Push (tlaky)',ex:[['Bench press',4,'6–8'],['Tlaky s jednoručkami na šikmé lavici',3,'8–10'],['Tlak nad hlavu',3,'8–10'],['Upažování',3,'12–15'],['Triceps stahování',3,'10–12'],['Francouzský tlak',3,'10–12']]},
+ {name:'Pull (tahy)',ex:[['Shyby',4,'6–10'],['Přítahy v předklonu',3,'8–10'],['Přitahování spodní kladky',3,'10–12'],['Face pull',3,'12–15'],['Biceps s činkou',3,'8–10'],['Kladivové bicepsy',3,'10–12']]},
+ {name:'Legs (nohy)',ex:[['Dřep',4,'6–8'],['Rumunský mrtvý tah',3,'8–10'],['Leg press',3,'10–12'],['Zakopávání',3,'10–12'],['Předkopávání',3,'12–15'],['Výpony',4,'12–15']]},
+ {name:'Horní tělo',ex:[['Bench press',4,'6–8'],['Přítahy v předklonu',4,'8–10'],['Tlak nad hlavu',3,'8–10'],['Stahování horní kladky',3,'10–12'],['Biceps s činkou',3,'10–12'],['Triceps stahování',3,'10–12']]},
+ {name:'Dolní tělo',ex:[['Dřep',4,'6–8'],['Rumunský mrtvý tah',3,'8–10'],['Výpady',3,'10 na nohu'],['Zakopávání',3,'10–12'],['Výpony',4,'12–15'],['Plank',3,'45 s']]},
+ {name:'Celé tělo',ex:[['Dřep',3,'6–8'],['Bench press',3,'6–8'],['Přítahy v předklonu',3,'8–10'],['Tlak nad hlavu',3,'8–10'],['Rumunský mrtvý tah',3,'8–10'],['Plank',3,'45 s']]}
+];
+const figThumb=n=>{const x=LIBN[n],p=x&&FIG.FP[x.pat];return p?'<span class="thumb">'+FIG.fSvg(FIG.figSVG(p,.55))+'</span>':'<span class="thumb"></span>';};
+let FIGT=null;
+function figAnimate(){
+  if(FIGT){clearInterval(FIGT);FIGT=null;}
+  const el=$('#figbig');if(!el)return;
+  const p=FIG.FP[el.dataset.pat];if(!p)return;
+  const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw=()=>{const e=$('#figbig');if(!e){clearInterval(FIGT);FIGT=null;return;}
+    const ph=(Date.now()%3600)/1800,x=ph<1?ph:2-ph,t=Math.max(0,Math.min(1,(x-.1)/.8)),k=t*t*(3-2*t);
+    e.innerHTML=FIG.figSVG(p,k);};
+  draw();if(!still)FIGT=setInterval(draw,50);
+}
 const EXDB=[['Bench press','Hrudník'],['Bench press na šikmé lavici','Hrudník'],['Tlaky s jednoručkami','Hrudník'],['Rozpažky','Hrudník'],['Kliky','Hrudník'],['Tlak na hrudník (stroj)','Hrudník'],['Dipy','Hrudník'],
 ['Mrtvý tah','Záda'],['Přítahy v předklonu','Záda'],['Shyby','Záda'],['Stahování horní kladky','Záda'],['Přitahování spodní kladky','Záda'],['Přítahy jednoručky','Záda'],['Hyperextenze','Záda'],
 ['Dřep','Nohy'],['Přední dřep','Nohy'],['Leg press','Nohy'],['Rumunský mrtvý tah','Nohy'],['Bulharský dřep','Nohy'],['Výpady','Nohy'],['Předkopávání','Nohy'],['Zakopávání','Nohy'],['Výpony','Nohy'],['Hip thrust','Nohy'],
@@ -1751,7 +2006,7 @@ function wake(){try{if(!navigator.wakeLock||WL)return;navigator.wakeLock.request
 function trAfter(){
   const a=TR().act,b=$('#trbn');
   if(b){if(a&&S.sec==='food'){b.hidden=false;b.innerHTML='<button class="btn" style="width:100%" data-act="tab" data-t="train">Běží trénink: '+esc(a.name)+' · pokračovat</button>';}else b.hidden=true;}
-  if(a&&S.tab==='train')wake();
+  if(a&&S.sec==='train')wake();
 }
 const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1763,8 +2018,9 @@ function exListHTML(){
   if(!list.length)return '<section class="card"><p class="sub" style="margin:0">Progres se ukáže po prvním dokončeném tréninku.</p></section>';
   return `<ul class="res">${list.map(o=>`<li><button class="row" data-act="trexd" data-n="${esc(o.n)}"><span class="rt"><span class="rn">${esc(o.n)}</span><small>${o.c}× · naposledy ${esc(trDate(o.d))}</small></span><span class="rk">${o.b?fmt(o.b):'–'} <span>kg</span></span></button></li>`).join('')}</ul><p class="sub" style="margin-top:8px">Číslo vpravo je odhad nejlepšího maxima na jedno opakování (Epley).</p>`;
 }
-function vTHist(){const L=TR().logs;return `${pagehead('Historie',false)}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
-function vTProg(){return `${pagehead('Progres',false)}${exListHTML()}`;}
+const trSegs=()=>`<div class="segs"><button class="${S.tab==='thist'?'on':''}" data-act="tab" data-t="thist">Historie</button><button class="${S.tab==='tprog'?'on':''}" data-act="tab" data-t="tprog">Progres cviků</button></div>`;
+function vTHist(){const L=TR().logs;return `${pagehead('Přehled',false)}${trSegs()}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
+function vTProg(){return `${pagehead('Přehled',false)}${trSegs()}${exListHTML()}`;}
 function vHome(){
   const T=TR(),a=T.act,d=getDay(todayKey()),t=totals(d),g=goalFor(d);
   const pct=g.kcal>0?Math.min(100,Math.round(t.kcal/g.kcal*100)):0,left=Math.round(g.kcal-t.kcal),last=T.logs[0];
@@ -1774,28 +2030,59 @@ function vHome(){
   const tsub=a?'Běží: '+esc(a.name)+' · '+a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.d).length,0)+' sérií hotovo · pokračovat':last?'Naposledy: '+esc(last.name)+' '+(ago<=0?'dnes':ago===1?'včera':'před '+ago+' dny')+' · '+wk+'× za 7 dní':'Zatím žádný trénink';
   return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink">Trénink</button><span class="dname">Moje<br>FIT</span></div>`;
 }
+
+function libList(){
+  const t=plain((S.lq||'').trim()),g=S.lg||'',e=S.le||'';
+  return LIB.filter(x=>(!g||x.g===g)&&(!e||x.eq===e)&&(!t||t.split(/\s+/).every(w=>plain(x.n+' '+x.g+' '+x.eq).includes(w))));
+}
+function libRows(list,act,extra){
+  return list.length?`<ul class="res">${list.map(x=>`<li><button class="row" data-act="${act}" data-n="${esc(x.n)}">${figThumb(x.n)}<span class="rt"><span class="rn">${esc(x.n)}</span><small>${esc(x.g)} · ${esc(x.eq)}</small></span></button></li>`).join('')}</ul>`:'<section class="card"><p class="sub" style="margin:0">Nic nenalezeno. Zkus jiné slovo nebo zruš filtr.</p></section>';
+}
+function chipsRow(items,cur,act){return `<div class="chipsc">${items.map(x=>`<button class="chip${cur===x?' on':''}" data-act="${act}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;}
+function vTLib(){
+  return `${pagehead('Cviky',false)}<input class="in" id="lq" autocomplete="off" placeholder="Hledej cvik, sval nebo stroj" value="${esc(S.lq||'')}" style="margin:8px 0 10px">${chipsRow(LGROUPS,S.lg||'','libg')}${chipsRow(LEQ,S.le||'','libe')}<div id="lres">${libRows(libList(),'exinfo')}</div><p class="sub" style="margin-top:10px">${LIB.length} cviků. Klepnutím uvidíš animaci, popis a tipy na techniku.</p>`;
+}
+function vTTpl(){
+  const T=TR();
+  const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="tpledit" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)}${t.ex.length?' · '+esc(t.ex.slice(0,3).map(x=>x.n).join(', '))+(t.ex.length>3?'…':''):' · zatím prázdný'}</small></button><button class="iconbtn" data-act="trstart" data-id="${esc(t.id)}" aria-label="Spustit trénink ${esc(t.name)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>`).join('');
+  const have=T.tpls.map(t=>t.name);
+  const pr=PRESETS.map((p,i)=>`<div class="trrow"><div class="trgo" style="cursor:default"><b>${esc(p.name)}</b><small>${cv(p.ex.length)} · ${esc(p.ex.slice(0,3).map(x=>x[0]).join(', '))}…</small></div><button class="chip" data-act="tplpreset" data-i="${i}"${have.includes(p.name)?' disabled style="opacity:.45"':''}>${have.includes(p.name)?'Máš':'Přidat'}</button></div>`).join('');
+  return `${pagehead('Tréninky',false)}<button class="btn" style="width:100%;margin:10px 0 4px" data-act="tplnew">+ Nový trénink</button>
+  ${tp?`<div class="lab" style="margin-top:14px">Moje tréninky</div>${tp}`:'<p class="sub" style="margin-top:12px">Zatím žádný vlastní trénink. Vytvoř si nový nebo si přidej hotový plán níže.</p>'}
+  <div class="lab" style="margin-top:18px">Hotové plány (uprav si je po přidání)</div>${pr}`;
+}
+function vTTplEd(){
+  const T=TR(),t=T.tpls.find(x=>x.id===S.tid);
+  if(!t)return `${pagehead('Trénink',false)}<section class="card"><p class="sub" style="margin:0">Trénink už neexistuje.</p></section>`;
+  const rows=t.ex.map((e,i)=>`<div class="tplx">${figThumb(e.n)}<div class="tbody"><div class="tl1"><button class="tn" data-act="exinfo" data-n="${esc(e.n)}">${esc(e.n)}<small>${(LIBN[e.n]||{}).g?esc(LIBN[e.n].g):'Vlastní cvik'}</small></button><button class="iconbtn" style="width:36px;height:36px" data-act="tplrm" data-e="${i}" aria-label="Odebrat ${esc(e.n)}">${ICX}</button></div><div class="tl2"><span class="kst"><button data-act="tplk" data-e="${i}" data-d="-1" aria-label="Méně sérií">−</button><b>${e.k}</b><button data-act="tplk" data-e="${i}" data-d="1" aria-label="Více sérií">+</button><span class="kl">sérií</span></span><input class="in rx" data-tr="tplr" data-e="${i}" value="${esc(e.r||'')}" placeholder="opak." maxlength="12" aria-label="Počet opakování, ${esc(e.n)}"><span class="mvs"><button class="mv" data-act="tplmv" data-e="${i}" data-d="-1" aria-label="Posunout nahoru"${i===0?' disabled style="opacity:.3"':''}>▲</button><button class="mv" data-act="tplmv" data-e="${i}" data-d="1" aria-label="Posunout dolů"${i===t.ex.length-1?' disabled style="opacity:.3"':''}>▼</button></span></div></div></div>`).join('');
+  return `${pagehead('Úprava',false)}
+  <section class="card"><label class="field"><span>Název tréninku</span><input class="in" data-tr="tplname" value="${esc(t.name)}" maxlength="40"></label></section>
+  <section class="card"><div class="lab" style="margin:0 0 4px">Cviky · série a opakování</div>${rows||'<p class="sub" style="margin:0">Zatím žádný cvik.</p>'}<button class="btn ghost" style="width:100%;margin-top:12px" data-act="tpladd">+ Přidat cvik</button></section>
+  <button class="btn" style="width:100%;margin-top:12px" data-act="trstart" data-id="${esc(t.id)}">Spustit tento trénink</button>
+  <div class="actions"><button class="btn ghost" data-act="tab" data-t="ttpl">Hotovo</button><button class="btn danger" data-act="tpldel">Smazat</button></div>`;
+}
 function vTrain(){
   const T=TR();
   if(T.act)return vTrainAct(T.act);
   const cut=addDays(todayKey(),-6),wk=T.logs.filter(l=>l.date>=cut);
   const wsets=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+x.sets.length,0),0),wvol=wk.reduce((a,l)=>a+l.ex.reduce((b,x)=>b+volOf(x.sets),0),0);
-  const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="trstart" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)} · ${esc(t.ex.slice(0,3).map(x=>x.n).join(', '))}${t.ex.length>3?'…':''}</small></button><button class="iconbtn" data-act="trtpldel" data-id="${esc(t.id)}" aria-label="Smazat šablonu ${esc(t.name)}">${ICX}</button></div>`).join('');
+  const tp=T.tpls.map(t=>`<div class="trrow"><button class="trgo" data-act="trstart" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${cv(t.ex.length)} · ${esc(t.ex.slice(0,3).map(x=>x.n).join(', '))}${t.ex.length>3?'…':''}</small></button><button class="iconbtn" data-act="tpledit" data-id="${esc(t.id)}" aria-label="Upravit ${esc(t.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`).join('');
   const hist=T.logs.slice(0,3).map(logRow).join('');
   return `${pagehead('Trénink',false)}
   <section class="card"><div class="trstats"><div><b>${wk.length}</b><span>tréninků za 7 dní</span></div><div><b>${wsets}</b><span>sérií</span></div><div><b>${fmt1(wvol/1000)}</b><span>tun objemu</span></div></div>
   <button class="btn" style="width:100%;margin-top:14px" data-act="trempty">Začít trénink</button></section>
-  <div class="lab" style="margin-top:18px">Šablony</div>${tp||'<p class="sub">Šablonu uložíš během tréninku tlačítkem „Uložit jako šablonu“.</p>'}
+  <div class="lab" style="margin-top:18px">Moje tréninky</div>${tp||'<p class="sub">Zatím žádný. Sestav si trénink v záložce Tréninky nebo ho ulož během cvičení.</p>'}<button class="btn ghost" style="width:100%;margin-top:10px" data-act="tab" data-t="ttpl">Sestavit nebo upravit tréninky</button>
   ${T.logs.length?`<div class="lab" style="margin-top:18px">Poslední tréninky</div>${hist}`:''}`;
 }
 function vTrainAct(a){
   const T=TR();
   const ex=a.ex.map((x,ei)=>{
     const last=lastOf(x.n);
-    const hint=last?'Minule: '+last.map(s=>fk(s.w)+'×'+s.r).join(' · '):'Zatím bez historie';
+    const hint=last?'Minule: '+last.map(s=>fk(s.w)+'×'+s.r).join(' · '):(x.r?'Cíl: '+x.sets.length+' × '+x.r:'Zatím bez historie');
     const rows=x.sets.map((s,si)=>{
       const ph=last&&(last[si]||last[last.length-1])||null;
-      return `<div class="srow${s.d?' done':''}"><span class="sn">${si+1}</span><input class="in" inputmode="decimal" data-tr="w" data-e="${ei}" data-s="${si}" value="${s.w===''?'':esc(fk(s.w))}" placeholder="${ph?esc(fk(ph.w)):'kg'}" aria-label="Váha, série ${si+1}"><input class="in" inputmode="numeric" data-tr="r" data-e="${ei}" data-s="${si}" value="${s.r===''?'':esc(fk(s.r))}" placeholder="${ph?ph.r:'opak.'}" aria-label="Opakování, série ${si+1}"><button class="chk${s.d?' on':''}" data-act="trset" data-e="${ei}" data-s="${si}" aria-label="Série ${si+1} hotová">${ICK}</button></div>`;}).join('');
-    return `<section class="card"><div class="trexh"><h3>${esc(x.n)}</h3><button class="iconbtn" data-act="trexdel" data-e="${ei}" aria-label="Odebrat cvik ${esc(x.n)}">${ICX}</button></div><p class="sub" style="margin:2px 0 4px">${esc(hint)}</p>${rows}<div class="actions"><button class="btn ghost" data-act="trsetadd" data-e="${ei}">+ Série</button><button class="btn ghost" data-act="trsetdel" data-e="${ei}">− Série</button></div></section>`;
+      return `<div class="srow${s.d?' done':''}"><span class="sn">${si+1}</span><input class="in" inputmode="decimal" data-tr="w" data-e="${ei}" data-s="${si}" value="${s.w===''?'':esc(fk(s.w))}" placeholder="${ph?esc(fk(ph.w)):'kg'}" aria-label="Váha, série ${si+1}"><input class="in" inputmode="numeric" data-tr="r" data-e="${ei}" data-s="${si}" value="${s.r===''?'':esc(fk(s.r))}" placeholder="${ph?ph.r:(x.r&&/^\d+/.test(x.r)?String(x.r).match(/\d+/)[0]:'opak.')}" aria-label="Opakování, série ${si+1}"><button class="chk${s.d?' on':''}" data-act="trset" data-e="${ei}" data-s="${si}" aria-label="Série ${si+1} hotová">${ICK}</button></div>`;}).join('');
+    return `<section class="card"><div class="trexh"><button class="exname" data-act="exinfo" data-n="${esc(x.n)}" aria-label="Jak cvik provádět: ${esc(x.n)}">${figThumb(x.n)}<h3>${esc(x.n)}</h3></button><button class="iconbtn" data-act="trexdel" data-e="${ei}" aria-label="Odebrat cvik ${esc(x.n)}">${ICX}</button></div><p class="sub" style="margin:2px 0 4px">${esc(hint)}</p>${rows}<div class="actions"><button class="btn ghost" data-act="trsetadd" data-e="${ei}">+ Série</button><button class="btn ghost" data-act="trsetdel" data-e="${ei}">− Série</button></div></section>`;
   }).join('');
   const left=a.rest?Math.ceil((a.rest.end-Date.now())/1000):0;
   return `${pagehead('Trénink',false)}
@@ -1807,15 +2094,14 @@ function vTrainAct(a){
   <div class="actions"><button class="btn ghost" data-act="trtplask">Uložit jako šablonu</button><button class="btn ghost" data-act="trdiscardask">Zahodit</button></div>`;
 }
 function trResults(q){
-  const t=plain(q.trim()),names=[];
+  const t=plain(q.trim()),g=(SH&&SH.g)||'',names=[];
   TR().logs.forEach(l=>l.ex.forEach(x=>{if(!names.includes(x.n))names.push(x.n);}));
-  const all=EXDB.map(x=>({n:x[0],g:x[1]})),own=names.filter(n=>!all.some(x=>x.n===n)).map(n=>({n:n,g:'Vlastní'}));
-  let list;
-  if(!t){const rec=names.slice(0,6);list=rec.map(n=>({n:n,g:'Naposledy'})).concat(all.concat(own).filter(x=>!rec.includes(x.n)));}
-  else list=all.concat(own).filter(x=>{const p=plain(x.n);return t.split(/\s+/).every(w=>p.includes(w));});
-  const rows=list.map(x=>`<li><button class="row" data-act="trpick" data-n="${esc(x.n)}"><span class="rt"><span class="rn">${esc(x.n)}</span><small>${esc(x.g)}</small></span></button></li>`).join('');
-  const custom=(t&&!list.some(x=>plain(x.n)===t))?`<button class="btn" style="width:100%;margin:12px 0" data-act="trpick" data-n="${esc(q.trim())}">Přidat vlastní: ${esc(q.trim())}</button>`:'';
-  return `<ul class="res">${rows}</ul>`+custom;
+  let list=LIB.filter(x=>(!g||x.g===g)&&(!t||t.split(/\s+/).every(w=>plain(x.n+' '+x.g+' '+x.eq).includes(w))));
+  const own=(!g?names.filter(n=>!LIBN[n]&&(!t||t.split(/\s+/).every(w=>plain(n).includes(w)))):[]).map(n=>({n:n,g:'Vlastní',eq:'vlastní cvik'}));
+  if(!t&&!g){const rec=names.filter(n=>LIBN[n]).slice(0,5);list=rec.map(n=>LIBN[n]).concat(list.filter(x=>!rec.includes(x.n)));}
+  const row=x=>`<li class="exrow"><button class="row" data-act="trpick" data-n="${esc(x.n)}">${figThumb(x.n)}<span class="rt"><span class="rn">${esc(x.n)}</span><small>${esc(x.g)} · ${esc(x.eq)}</small></span></button>${LIBN[x.n]?`<button class="iconbtn" style="width:40px;height:40px" data-act="exinfo" data-n="${esc(x.n)}" aria-label="Popis cviku ${esc(x.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></svg></button>`:''}</li>`;
+  const custom=(t&&!list.concat(own).some(x=>plain(x.n)===t))?`<button class="btn" style="width:100%;margin:12px 0" data-act="trpick" data-n="${esc(q.trim())}">Přidat vlastní: ${esc(q.trim())}</button>`:'';
+  return `<ul class="res">${list.concat(own).map(row).join('')}</ul>`+custom;
 }
 function spark(vals){
   if(vals.length<2)return '<p class="sub">Graf se ukáže po dvou trénincích.</p>';
@@ -1826,7 +2112,14 @@ function spark(vals){
 const setsTxt=sets=>sets.map(s=>fk(s.w)+'×'+s.r).join(' · ');
 function trSheet(){
   const T=TR(),v=SH.view;
-  if(v==='tr_pick')return head('Přidat cvik')+`<input class="in" id="trq" autocomplete="off" placeholder="Hledej cvik nebo napiš vlastní" value="${esc(SH.q||'')}" style="margin-bottom:10px"><div id="trres">${trResults(SH.q||'')}</div>`;
+  if(v==='tr_pick')return head(SH.mode==='tpl'?'Přidat do tréninku':'Přidat cvik')+`<input class="in" id="trq" autocomplete="off" placeholder="Hledej cvik nebo napiš vlastní" value="${esc(SH.q||'')}" style="margin-bottom:10px">${chipsRow(LGROUPS,SH.g||'','pickg')}<div id="trres">${trResults(SH.q||'')}</div>`;
+  if(v==='tr_info'){const x=LIBN[SH.n];if(!x)return head(SH.n||'Cvik')+'<p class="sub">Tohle je vlastní cvik, bez animace.</p>';
+    const last=lastOf(x.n),b=bestE(x.n),pr=SH.from&&SH.from.mode==='tpl';
+    return head(x.n)+`<div class="figbox"><svg id="figbig" class="fig" viewBox="0 -40 320 250" data-pat="${esc(x.pat)}" role="img" aria-label="Animace cviku ${esc(x.n)}"></svg></div>
+    <div class="tags"><span class="tag">${esc(x.g)}</span><span class="tag">${esc(x.eq)}</span></div><p style="margin:0 0 6px;font-size:16px;line-height:1.4">${esc(x.d)}</p>
+    <div class="lab" style="margin-top:12px">Na co se soustředit</div><ul class="tips">${x.t.map((q,i)=>`<li><b>${i+1}</b><span>${esc(q)}</span></li>`).join('')}</ul>
+    ${last?`<p class="sub">Minule: ${esc(setsTxt(last))}${b?' · odhad maxima '+fmt(b)+' kg':''}</p>`:''}
+    <div class="actions">${SH.from?`<button class="btn ghost" data-act="exback">Zpět</button>`:''}<button class="btn" data-act="${pr?'exaddtpl':'exaddact'}" data-n="${esc(x.n)}">${pr?'Přidat do tréninku':'Přidat do cvičení'}</button></div>`;}
   if(v==='tr_tpl'){const a=T.act;return head('Uložit jako šablonu')+`<label class="field"><span>Název šablony</span><input class="in" id="trtn" value="${esc(a?a.name:'')}" maxlength="40"></label><button class="btn" style="width:100%" data-act="trtplok">Uložit</button>`;}
   if(v==='tr_disc')return head('Zahodit trénink?')+`<p class="sub">Rozpracovaný trénink se smaže a nezapíše do historie.</p><div class="actions"><button class="btn ghost" data-act="close">Zpět</button><button class="btn danger" data-act="trdiscardok">Zahodit</button></div>`;
   if(v==='tr_done'){const s=SH.sum;return head('Trénink uložen')+`<p class="sub">${esc(s.name)}: ${s.min} min · ${s.sets} sérií · ${fmt(s.vol)} kg objem.</p>${s.prs.length?`<div class="lab">Nové rekordy (odhad maxima)</div><ul class="res">${s.prs.map(p=>`<li class="pitem"><span class="pn">${esc(p.n)}<small>${fmt(p.to)} kg, dřív ${fmt(p.from)} kg</small></span></li>`).join('')}</ul>`:''}<button class="btn" style="width:100%;margin-top:12px" data-act="close">Hotovo</button>`;}
@@ -1851,7 +2144,7 @@ function trCtx(){
 }
 Object.assign(ACT,{
   trempty(){const T=TR();if(!T.act){T.act=newAct('Trénink',[]);persist('profile');}S.sec='train';S.tab='train';render();window.scrollTo(0,0);},
-  trstart(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const p=T.tpls.find(x=>x.id===t.dataset.id);if(!p)return;T.act=newAct(p.name,p.ex.map(e=>({n:e.n,sets:Array.from({length:e.k},emptySet)})));persist('profile');render();window.scrollTo(0,0);},
+  trstart(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const p=T.tpls.find(x=>x.id===t.dataset.id);if(!p)return;if(!p.ex.length){toast('Trénink je zatím prázdný. Přidej cviky.');return;}T.act=newAct(p.name,p.ex.map(e=>({n:e.n,r:e.r||'',sets:Array.from({length:e.k},emptySet)})));S.sec='train';S.tab='train';persist('profile');render();window.scrollTo(0,0);},
   trrepeat(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const l=T.logs.find(x=>x.id===t.dataset.id);if(!l)return;T.act=newAct(l.name,l.ex.map(e=>({n:e.n,sets:Array.from({length:e.sets.length},emptySet)})));closeSheet();S.sec='train';S.tab='train';persist('profile');render();window.scrollTo(0,0);},
   trset(t){
     const a=TR().act;if(!a)return;const x=a.ex[+t.dataset.e],s=x&&x.sets[+t.dataset.s];if(!s)return;
@@ -1866,15 +2159,15 @@ Object.assign(ACT,{
   trsetadd(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;const p=x.sets[x.sets.length-1];x.sets.push({w:p?p.w:'',r:p?p.r:'',d:false});persist('profile');render();},
   trsetdel(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x||!x.sets.length)return;x.sets.pop();persist('profile');render();},
   trexdel(t){const a=TR().act,i=+t.dataset.e,g=a&&a.ex.splice(i,1)[0];if(!g)return;persist('profile');render();toast('Cvik odebrán: '+g.n,()=>{a.ex.splice(Math.min(i,a.ex.length),0,g);persist('profile');render();});},
-  trexadd(){if(!TR().act)return;openSheet({view:'tr_pick',q:''});},
-  trpick(t){const a=TR().act,n=String(t.dataset.n||'').trim().slice(0,60);if(!a||!n)return;if(a.ex.some(x=>x.n===n)){closeSheet();toast('Tenhle cvik už v tréninku máš.');return;}a.ex.push({n:n,sets:[emptySet(),emptySet(),emptySet()]});persist('profile');closeSheet();render();window.scrollTo(0,document.body.scrollHeight);},
+  trexadd(){if(!TR().act)return;openSheet({view:'tr_pick',mode:'act',q:'',g:''});},
+  trpick(t){const n=String(t.dataset.n||'').trim().slice(0,60);if(SH&&SH.mode==='tpl'){const p=TR().tpls.find(x=>x.id===S.tid);if(!p||!n)return;if(p.ex.some(x=>x.n===n)){toast('Tenhle cvik už v tréninku je.');return;}p.ex.push({n:n,k:3,r:''});persist('profile');closeSheet();render();toast('Přidáno: '+n);return;}const a=TR().act;if(!a||!n)return;if(a.ex.some(x=>x.n===n)){closeSheet();toast('Tenhle cvik už v tréninku máš.');return;}a.ex.push({n:n,r:'',sets:[emptySet(),emptySet(),emptySet()]});persist('profile');closeSheet();render();window.scrollTo(0,document.body.scrollHeight);},
   trrest(t){const a=TR().act;if(!a||!a.rest)return;a.rest.end+=(+t.dataset.d)*1000;persist('profile');render();},
   trrestoff(){const a=TR().act;if(!a)return;a.rest=null;persist('profile');render();},
   trrestdur(){const T=TR(),o=[60,90,120,180,240],i=o.indexOf(T.rest);T.rest=o[(i+1)%o.length];persist('profile');render();},
   trtplask(){const a=TR().act;if(!a)return;if(!a.ex.length){toast('Přidej aspoň jeden cvik.');return;}openSheet({view:'tr_tpl'});},
   trtplok(){
     const a=TR().act,i=$('#trtn');if(!a||!i)return;const name=i.value.trim().slice(0,40);if(!name){i.focus();return;}
-    const ex=a.ex.filter(x=>x.sets.length).map(x=>({n:x.n,k:x.sets.length})),T=TR(),k=T.tpls.findIndex(p=>p.name===name);
+    const ex=a.ex.filter(x=>x.sets.length).map(x=>({n:x.n,k:x.sets.length,r:x.r||''})),T=TR(),k=T.tpls.findIndex(p=>p.name===name);
     if(k>=0)T.tpls[k].ex=ex;else T.tpls.unshift({id:uid(),name:name,ex:ex});
     persist('profile');closeSheet();toast('Šablona uložena: '+name);
   },
@@ -1894,10 +2187,28 @@ Object.assign(ACT,{
   trlog(t){openSheet({view:'tr_log',id:t.dataset.id});},
   trlogdel(t){const T=TR(),i=T.logs.findIndex(x=>x.id===t.dataset.id);if(i<0)return;const g=T.logs.splice(i,1)[0];persist('profile');closeSheet();render();toast('Trénink smazán.',()=>{T.logs.splice(Math.min(i,T.logs.length),0,g);persist('profile');render();});},
   trexlist(){openSheet({view:'tr_exlist'});},
-  trexd(t){openSheet({view:'tr_exd',n:t.dataset.n});}
+  trexd(t){openSheet({view:'tr_exd',n:t.dataset.n});},
+  exinfo(t){const f=(SH&&SH.view==='tr_pick')?{view:'tr_pick',q:SH.q||'',mode:SH.mode,g:SH.g||''}:null;openSheet({view:'tr_info',n:t.dataset.n,from:f});},
+  exback(){if(SH&&SH.from)openSheet(SH.from);},
+  exaddact(t){const T=TR(),n=t.dataset.n;if(!T.act)T.act=newAct('Trénink',[]);if(!T.act.ex.some(x=>x.n===n))T.act.ex.push({n:n,r:'',sets:[emptySet(),emptySet(),emptySet()]});persist('profile');closeSheet();S.sec='train';S.tab='train';render();window.scrollTo(0,document.body.scrollHeight);toast('Přidáno do cvičení: '+n);},
+  exaddtpl(t){const p=TR().tpls.find(x=>x.id===S.tid),n=t.dataset.n;if(!p)return;if(!p.ex.some(x=>x.n===n))p.ex.push({n:n,k:3,r:''});persist('profile');closeSheet();render();toast('Přidáno: '+n);},
+  libg(t){S.lg=S.lg===t.dataset.v?'':t.dataset.v;render();},
+  libe(t){S.le=S.le===t.dataset.v?'':t.dataset.v;render();},
+  pickg(t){if(!SH)return;SH.g=SH.g===t.dataset.v?'':t.dataset.v;renderSheet();},
+  tplnew(){const T=TR(),p={id:uid(),name:'Nový trénink',ex:[]};T.tpls.unshift(p);S.tid=p.id;S.tab='ttpled';persist('profile');render();window.scrollTo(0,0);},
+  tpledit(t){S.tid=t.dataset.id;S.tab='ttpled';render();window.scrollTo(0,0);},
+  tplpreset(t){const T=TR(),p=PRESETS[+t.dataset.i];if(!p||T.tpls.some(x=>x.name===p.name))return;T.tpls.unshift({id:uid(),name:p.name,ex:p.ex.map(e=>({n:e[0],k:e[1],r:e[2]}))});persist('profile');render();toast('Přidáno: '+p.name);},
+  tplk(t){const p=TR().tpls.find(x=>x.id===S.tid),e=p&&p.ex[+t.dataset.e];if(!e)return;e.k=clamp(e.k+(+t.dataset.d),1,12);persist('profile');render();},
+  tplmv(t){const p=TR().tpls.find(x=>x.id===S.tid),i=+t.dataset.e,j=i+(+t.dataset.d);if(!p||j<0||j>=p.ex.length)return;const a=p.ex[i];p.ex[i]=p.ex[j];p.ex[j]=a;persist('profile');render();},
+  tplrm(t){const p=TR().tpls.find(x=>x.id===S.tid),i=+t.dataset.e;if(!p)return;const g=p.ex.splice(i,1)[0];if(!g)return;persist('profile');render();toast('Cvik odebrán: '+g.n,()=>{p.ex.splice(Math.min(i,p.ex.length),0,g);persist('profile');render();});},
+  tpladd(){openSheet({view:'tr_pick',mode:'tpl',q:'',g:''});},
+  tpldel(){const T=TR(),i=T.tpls.findIndex(x=>x.id===S.tid);if(i<0)return;const g=T.tpls.splice(i,1)[0];persist('profile');S.tab='ttpl';render();window.scrollTo(0,0);toast('Trénink smazán: '+g.name,()=>{T.tpls.splice(Math.min(i,T.tpls.length),0,g);persist('profile');render();});}
 });
 document.addEventListener('input',e=>{
   const t=e.target;if(!t)return;
+  if(t.id==='lq'){S.lq=t.value;const r=$('#lres');if(r)r.innerHTML=libRows(libList(),'exinfo');return;}
+  if(t.dataset&&t.dataset.tr==='tplname'){const p=TR().tpls.find(x=>x.id===S.tid);if(p){p.name=t.value.slice(0,40)||'Trénink';persist('profile');}return;}
+  if(t.dataset&&t.dataset.tr==='tplr'){const p=TR().tpls.find(x=>x.id===S.tid),e=p&&p.ex[+t.dataset.e];if(e){e.r=t.value.slice(0,12);persist('profile');}return;}
   if(t.id==='trq'&&SH&&SH.view==='tr_pick'){SH.q=t.value;const r=$('#trres');if(r)r.innerHTML=trResults(t.value);return;}
   if(!t.dataset||!t.dataset.tr)return;
   const a=TR().act;if(!a)return;
