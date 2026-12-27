@@ -1190,7 +1190,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 8 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 9 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -2029,7 +2029,7 @@ function trAfter(){
 const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function logRow(l){const n=l.ex.reduce((a,x)=>a+x.sets.length,0),v=l.ex.reduce((a,x)=>a+volOf(x.sets),0),kc=trKcal(l.date),dur=(l.t1>l.t0)?Math.round((l.t1-l.t0)/60000):0;
-  return `<button class="trhist" data-act="trlog" data-id="${esc(l.id)}"><b>${esc(l.name)}</b> <span class="sub" style="margin:0">· ${esc(trDate(l.date))}</span><small>${cv(l.ex.length)} · ${n} sérií · ${fmt(v)} kg${dur?' · '+dur+' min':''}${kc?' · jídlo ten den '+fmt(kc)+' kcal':''}</small></button>`;}
+  return `<button class="trhist" data-act="trlog" data-id="${esc(l.id)}"><b>${esc(l.name)}</b> <span class="sub" style="margin:0">· ${esc(trDate(l.date))}</span><small>${cv(l.ex.length)} · ${n} ${n===1||(n>1&&n<5)?'série':'sérií'} · ${fmt(v)} kg${dur?' · '+dur+' min':''}${kc?' · jídlo ten den '+fmt(kc)+' kcal':''}</small></button>`;}
 function exListHTML(){
   const m={};TR().logs.forEach(l=>l.ex.forEach(x=>{const o=m[x.n]||(m[x.n]={n:x.n,c:0,b:0,d:l.date});o.c++;x.sets.forEach(s=>{o.b=Math.max(o.b,e1(s.w,s.r));});if(l.date>o.d)o.d=l.date;}));
   const list=Object.keys(m).map(k=>m[k]).sort((a,b)=>b.d.localeCompare(a.d));
@@ -2047,7 +2047,7 @@ function fbSummary(){
   Object.keys(pain).forEach(k=>tips.push('Bolest u cviku '+k+(pain[k]>1?' ('+pain[k]+'×)':'')+': sniž váhu nebo cvik vyměň.'));
   Object.keys(nom).forEach(k=>{if(nom[k]>1)tips.push(k+': opakovaně necítíš správný sval, zpomal a zlehči.');});
   const av=en.length?Math.round(en.reduce((a,b)=>a+b,0)/en.length*10)/10:0;
-  return `<section class="card"><div class="lab" style="margin:0 0 8px">Pocity za 14 dní</div>${n?`<div class="trstats"><div><b>${c.l}</b><span>lehké</span></div><div><b>${c.o}</b><span>akorát</span></div><div><b>${c.t}</b><span>těžké</span></div><div><b>${c.b}</b><span>bolí</span></div></div>`:''}${av?`<p class="sub" style="margin:10px 0 0">Průměrná energie v tréninku: ${String(av).replace('.',',')} z 5</p>`:''}${tips.length?`<ul class="tips" style="margin:8px 0 0">${tips.map(q=>`<li><span>${esc(q)}</span></li>`).join('')}</ul>`:''}</section>`;
+  return `<section class="card"><div class="lab" style="margin:0 0 8px">Pocity za 14 dní</div>${n?`<div class="trstats" style="grid-template-columns:repeat(4,1fr)"><div><b>${c.l}</b><span>lehké</span></div><div><b>${c.o}</b><span>akorát</span></div><div><b>${c.t}</b><span>těžké</span></div><div><b>${c.b}</b><span>bolí</span></div></div>`:''}${av?`<p class="sub" style="margin:10px 0 0">Průměrná energie v tréninku: ${String(av).replace('.',',')} z 5</p>`:''}${tips.length?`<ul class="tips" style="margin:8px 0 0">${tips.map(q=>`<li><span>${esc(q)}</span></li>`).join('')}</ul>`:''}</section>`;
 }
 function vTHist(){const L=TR().logs;return `${pagehead('Přehled',false)}${trSegs()}<button class="trgo" style="width:100%;margin:8px 0 4px" data-act="corr"><b>Souvislosti jídla a tréninku</b><small>Jak spolu souvisí jídlo, síla, pocity a váha. Doporučení od AI.</small></button>${fbSummary()}${L.length?L.slice(0,80).map(logRow).join(''):'<section class="card"><p class="sub" style="margin:0">Zatím žádný dokončený trénink.</p></section>'}`;}
 function vTProg(){return `${pagehead('Přehled',false)}${trSegs()}${exListHTML()}`;}
