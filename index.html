@@ -373,7 +373,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chipsc{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chipsc::-webkit-scrollbar{display:none}
 .chipsc .chip{flex:none;min-height:36px;padding:6px 12px;font-size:13.5px}
-.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.tblw{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{font-weight:700;color:var(--muted);text-align:right;padding:4px 6px;font-size:11.5px}.ctab td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ctab th:first-child,.ctab td:first-child{text-align:left;font-weight:700;white-space:nowrap}.aitext{font-size:15px;line-height:1.45}.aitext p{margin:0 0 8px}.aichip.on{background:var(--ink);color:var(--bg)}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
+.fbh{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.35}.en{display:flex;gap:6px;margin:6px 0 4px}.en button{flex:1;border:0;border-radius:14px;background:var(--surface2);padding:10px 2px;font:inherit;font-size:12px;font-weight:700;color:var(--ink)}.en button b{display:block;font-size:20px}.en button.on{background:var(--accent);color:var(--accent-ink)}.tblw{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{font-weight:700;color:var(--muted);text-align:right;padding:4px 6px;font-size:11.5px}.ctab td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ctab th:first-child,.ctab td:first-child{text-align:left;font-weight:700;white-space:nowrap}.aitext{font-size:15px;line-height:1.45}.aitext p{margin:0 0 8px}.skiprow{display:flex;justify-content:center;gap:8px;margin:-4px 0 12px}.skiprow .aichip{font-size:13px}.aichip.on{background:var(--ink);color:var(--bg)}.advice{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.35}.fbq .chip.on{background:var(--accent);color:var(--accent-ink)}.aiopt{margin:0 0 6px}.rx{width:66px;text-align:center;padding:8px 6px!important;min-height:36px;font-size:14px}
 .trrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .trgo{flex:1;text-align:left;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;min-height:60px}
 .trgo b{display:block;font-size:17px}.trgo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -1024,6 +1024,7 @@ function vToday(){
     <button class="lbl" data-act="today" aria-label="Přejít na dnešek"><b>${esc(lab.a)}</b>${lab.b?`<small>${esc(lab.b)}</small>`:''}</button>
     <button class="iconbtn" data-act="next" aria-label="Další den" ${isToday?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
+  <div class="skiprow">${'<button class="aichip'+(d.skip==='cheat'?' on':'')+'" data-act="dayskip" data-v="cheat">🍕 Cheat day</button><button class="aichip'+(d.skip==='sick'?' on':'')+'" data-act="dayskip" data-v="sick">🤒 Nemoc</button>'}</div>
   ${S.date<todayKey()?`<div style="text-align:center;margin:-2px 0 12px">${isLocked()?'<button class="btn small ghost" data-act="unlockday">✏️ Upravit den</button>':'<button class="btn small" data-act="lockday">✓ Hotovo s úpravami</button>'}</div>`:''}
   ${showPick&&!isLocked()?pickCard():dseg}
   <section class="hero${over?' over':''}" aria-label="Kalorie">
@@ -1034,7 +1035,7 @@ function vToday(){
   </section>
   ${d.skip?statusCard(d):''}
   ${S.busy?`<div class="busy" role="status">${esc(S.busy)}</div>`:''}
-  ${true?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':'<button class="aichip'+(d.skip==='cheat'?' on':'')+'" data-act="dayskip" data-v="cheat">🍕 Cheat day</button><button class="aichip'+(d.skip==='sick'?' on':'')+'" data-act="dayskip" data-v="sick">🤒 Nemoc</button><button class="aichip" data-act="dayact" aria-label="Další možnosti dne">⋯</button>'}</div>`:''}
+  ${true?`<div class="aibar" style="gap:10px;flex-wrap:wrap">${(d.type&&SAMPLE)?'<button class="aichip" data-act="aiplan">Navrhnout zbytek dne s AI</button>':''}${S.editing?'<button class="aichip" data-act="toggleedit">Hotovo</button>':'<button class="aichip" data-act="dayact" aria-label="Další možnosti dne">⋯</button>'}</div>`:''}
   ${weekendHint}${hint}${(()=>{const R=S.profile.reports||{},ks=Object.keys(R).sort(),k=ks[ks.length-1];return(k&&S.profile.rseen!==k&&isToday)?'<section class="hint"><span>Týdenní report je hotový.</span><button class="btn small" data-act="tab" data-t="week">Zobrazit</button></section>':'';})()}
   <section class="card water compact"><div class="wrow"><span class="wl">💧 ${d.water}/${P.water}</span><div class="gl" role="group" aria-label="Voda, ${fmt1(d.water*0.25)} z ${fmt1(P.water*0.25)} l">${glasses}</div></div></section>
   ${(()=>{const lf=!d.entries.length&&!isLocked()?lastFullDay():null;return lf?`<div style="text-align:center;margin:0 0 12px"><button class="btn small" data-act="repeatday">↺ Zkopírovat jídla z ${shortDate(lf.k)}</button></div>`:'';})()}
@@ -1190,7 +1191,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 9 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 10 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
