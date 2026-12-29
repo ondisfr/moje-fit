@@ -426,9 +426,6 @@ body.trbar #view{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body.t
 .d1{background:linear-gradient(145deg,var(--plus-a),var(--plus-b));color:var(--plus-ink)}
 .d2{background:var(--ink);color:var(--bg)}
 .d3{background:var(--surface2);color:var(--ink)}
-.d1{padding-top:calc(env(safe-area-inset-top,0px) + 74px)}
-.dname{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 18px);transform:translateX(-50%);width:80px;height:80px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1;box-shadow:var(--shadow-lg);border:0;cursor:pointer;padding:0}.dname:active{transform:translateX(-50%) scale(.95)}
-@media(max-height:480px){.d1{padding-top:0}.dname{left:18px;top:14px;transform:none;width:68px;height:68px;font-size:15px}.dname:active{transform:scale(.95)}}
 a{color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -1228,7 +1225,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 17 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 18 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -2197,7 +2194,7 @@ function vHome(){
   const ic=p=>`<span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
   const fsub=g.kcal>0?(left>=0?'Zbývá '+fmt(left)+' kcal':'Přes cíl o '+fmt(-left)+' kcal')+' · snědeno '+fmt(t.kcal)+' z '+fmt(g.kcal):'Nastav si cíle a zapisuj jídlo';
   const tsub=a?'Běží: '+esc(a.name)+' · '+a.ex.reduce((n,x)=>n+x.sets.filter(s=>s.d).length,0)+' sérií hotovo · pokračovat':last?'Naposledy: '+esc(last.name)+' '+(ago<=0?'dnes':ago===1?'včera':'před '+ago+' dny')+' · '+wk+'× za 7 dní':'Zatím žádný trénink';
-  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink${a?', běží '+esc(a.name):''}">Trénink${a?`<small>Běží: ${esc(a.name)} · pokračovat</small>`:''}</button><button class="door d3" data-act="charts" aria-label="Statistika">Statistika</button><button class="dname" data-act="corr" aria-label="Souvislosti jídla a tréninku">Moje<br>FIT</button></div>`;
+  return `<div class="doors"><button class="door d1" data-act="sec" data-s="food" aria-label="Jídlo">Jídlo</button><button class="door d2" data-act="sec" data-s="train" aria-label="Trénink${a?', běží '+esc(a.name):''}">Trénink${a?`<small>Běží: ${esc(a.name)} · pokračovat</small>`:''}</button><button class="door d3" data-act="charts" aria-label="Statistika">Statistika</button></div>`;
 }
 
 function libList(){
