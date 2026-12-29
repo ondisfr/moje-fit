@@ -709,7 +709,9 @@ function maybeOnboard(){
 }
 /* ---------- Gemini (vlastní klíč, ukládá se jen v tomto zařízení) ---------- */
 const GEM_KEY='moj-talir.gemini',GEM_AUTO=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];let GEM_LAST='';
-function gemCfg(){try{const o=JSON.parse(localStorage.getItem(GEM_KEY)||'{}');return{key:String(o.key||'').trim(),model:o.v===2?String(o.model||'').trim():''};}catch(e){return{key:'',model:''};}}
+/* z kopírování se občas přidá mezera, uvozovka nebo neviditelný znak */
+function cleanKey(v){return String(v||'').replace(/[^\x21-\x7E]/g,'').replace(/^["'`]+|["'`]+$/g,'');}
+function gemCfg(){try{const o=JSON.parse(localStorage.getItem(GEM_KEY)||'{}');return{key:cleanKey(o.key),model:o.v===2?String(o.model||'').trim():''};}catch(e){return{key:'',model:''};}}
 function gemSave(c){try{localStorage.setItem(GEM_KEY,JSON.stringify({key:c.key||'',model:c.model||'',v:2}));}catch(e){}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b);});}
 function gemErr(status,body){
@@ -727,7 +729,7 @@ async function gemCall(cfg,body,onText){
   const list=(cfg.model?[cfg.model]:[]).concat(GEM_AUTO.filter(m=>m!==cfg.model));let first=null,last=null;
   for(const m of list){
     try{const r=await gemCall1(Object.assign({},cfg,{model:m}),body,onText);GEM_LAST=m;return r;}
-    catch(e){last=e;if(!e||e.code==='bad_key'||e.code==='blocked'||e.name==='TypeError')throw e;if(!first&&e.code!=='bad_model')first=e;}
+    catch(e){last=e;if(!e||(e.code==='bad_key'&&e.status!==403)||e.code==='blocked'||e.name==='TypeError')throw e;if(!first&&e.code!=='bad_model')first=e;}
   }
   throw first||last;
 }
@@ -767,6 +769,13 @@ function makeSample(){
   f.limits=async()=>({images:true});
   return f;
 }
+/* klíč se ukládá hned při vložení, ne až po opuštění pole, a bez překreslení stránky */
+function gemField(t){
+  const c=gemCfg();if(t.dataset.gk==='key')c.key=cleanKey(t.value);else c.model=t.value.trim();
+  gemSave(c);if(c.key){SAMPLE=makeSample();PHOTO=true;}else{SAMPLE=null;PHOTO=false;}
+  const st=$('#gstat');if(st&&t.dataset.gk==='key')st.textContent=!c.key?'Bez klíče AI nefunguje, zbytek aplikace ano.':gemCfg().key!==c.key?'Klíč se nepodařilo uložit. Nemáš appku otevřenou v anonymním okně?':'Klíč je uložen. Teď klepni na Vyzkoušet.';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.gk)gemField(e.target);});
 async function initAI(){
   const c=gemCfg();
   if(c.key){SAMPLE=makeSample();PHOTO=true;}else{SAMPLE=null;PHOTO=false;}
@@ -775,7 +784,7 @@ async function initAI(){
 async function initCloud(){S.sync='local';maybeOnboard();}
 function errMsg(e){
   if(e&&e.code==='rate_limited')return 'Gemini hlásí příliš mnoho dotazů nebo vyčerpaný denní limit. Zkus to za chvíli nebo zítra.';
-  if(e&&e.code==='bad_key')return 'Klíč Gemini nefunguje. Zkontroluj ho v Nastavení v části AI.';
+  if(e&&e.code==='bad_key')return 'Google tvůj klíč odmítl (chyba '+e.status+'). Je smazaný, neúplný nebo zablokovaný. Vytvoř nový na aistudio.google.com/apikey a vlož ho v Jídlo → Nastavení → AI poradce.';
   if(e&&e.code==='bad_model')return 'Vybraný model Gemini není dostupný. Vyber jiný v Nastavení v části AI.';
   if(e&&e.code==='blocked')return 'Gemini odpověď zablokoval. Zkus to jinak napsat.';
   if(e&&!e.code&&e.name==='TypeError')return 'Nepodařilo se spojit s Gemini. Zkontroluj připojení.';
@@ -1225,7 +1234,7 @@ function vSettings(){
     <div class="mh"><span>Profil</span><span>${esc(go.n)} · ${esc(String(b.w).replace('.',','))} kg · ${esc(b.h)} cm</span></div>
     <button class="btn ghost" style="width:100%" data-act="onb">Změnit údaje a přepočítat cíle</button>
     ${SAMPLE?'<button class="btn" style="width:100%;margin-top:8px" data-act="goalbot">Nastavit cíle s AI poradcem</button>':''}
-    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 18 · metodika 3</p>
+    <p class="note" style="text-align:center;margin:8px 0 0">Verze GitHub 19 · metodika 3</p>
   </section>
   <section class="card">
     <div class="h2">Režimy</div>
@@ -1753,6 +1762,7 @@ const ACT={
   ask(t){sendChat(t.dataset.q);},
   gosettings(){S.tab='settings';render();window.scrollTo(0,0);},
   async gtest(){
+    const kf=document.querySelector('[data-gk="key"]');if(kf&&cleanKey(kf.value)!==gemCfg().key)gemField(kf);
     const st=$('#gstat'),c=gemCfg();
     if(!c.key){if(st)st.textContent='Nejdřív vlož klíč.';return;}
     if(st)st.textContent='Zkouším spojení…';
@@ -1814,8 +1824,7 @@ document.addEventListener('change',e=>{
     t.value=S.profile.goals[a[0]][a[1]];
   }
   if(t.dataset&&t.dataset.gk){
-    const c=gemCfg();if(t.dataset.gk==='key')c.key=t.value.trim();else c.model=t.value.trim();
-    gemSave(c);initAI();
+    gemField(t);return;
   }
   if(t.dataset&&t.dataset.m){
     const a=t.dataset.m.split('.'),v=num(t.value);
@@ -2282,7 +2291,7 @@ function vCorr(){
   <section class="card"><div class="lab" style="margin:0 0 6px">Doporučení od AI</div>${R?`<div class="aitext">${fmtMsg(R.text)}</div><p class="sub" style="margin:8px 0 0">Vytvořeno ${esc(new Date(R.ts).toLocaleDateString('cs-CZ'))}</p>`:'<p class="sub" style="margin:0 0 4px">AI projde tvoje čísla a napíše, co ti dává smysl změnit v jídle i v tréninku.</p>'}<button class="btn" style="width:100%;margin-top:10px" data-act="corrai"${CORRBUSY?' disabled':''}>${CORRBUSY?'AI analyzuje…':R?'↻ Nová analýza':'Vytvořit doporučení'}</button></section>`;
 }
 async function corrAI(){
-  if(!SAMPLE){toast('Nejdřív vlož Gemini klíč: Jídlo → Nastavení → AI poradce.');return;}
+  if(!SAMPLE){openSheet({view:'tr_noai'});return;}
   if(CORRBUSY)return;const C=corrData();
   if(C.have.food<3){toast('Na analýzu potřebuju aspoň 3 dny se zapsaným jídlem.');return;}
   CORRBUSY=true;render();
@@ -2376,10 +2385,12 @@ const setsTxt=(sets,n)=>sets.map(q=>setTxt(q,n)).join(' · ');
 function trSheet(){
   const T=TR(),v=SH.view;
   if(v==='tr_pick')return head(SH.mode==='tpl'?'Přidat do tréninku':SH.mode==='swap'?'Vyměnit cvik za':'Přidat cvik')+`<input class="in" id="trq" autocomplete="off" placeholder="Hledej cvik nebo napiš vlastní" value="${esc(SH.q||'')}" style="margin-bottom:10px">${chipsRow(LGROUPS,SH.g||'','pickg')}<div id="trres">${trResults(SH.q||'')}</div>`;
+  if(v==='tr_noai')return head('AI ještě není připojená')+'<p style="margin:0 0 12px;line-height:1.45">Aby ti AI mohla sestavit plán a radit, potřebuje tvůj Gemini klíč. V tomhle telefonu zatím žádný uložený není.</p><button class="btn" style="width:100%" data-act="aiset">Vložit klíč</button><p class="sub" style="margin-top:10px">Bez AI si trénink sestavíš v záložce Tréninky, buď vlastní, nebo z hotových plánů.</p>';
   if(v==='tr_ai'){
+    const keyb=SH.errk?'<button class="btn ghost" style="width:100%;margin:8px 0 0" data-act="aiset">Otevřít nastavení klíče</button>':'';
     const opt=(k,label,vals)=>`<div class="lab aiopt">${label}</div><div class="chips">${vals.map(x=>`<button class="chip${SH[k]===x?' on':''}" data-act="aiopt" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-    if(SH.res){const r=SH.res;return head('Plán od AI')+`<p style="margin:0 0 10px;line-height:1.4">${esc(r.desc)}</p>${r.tr.map(t=>`<section class="card" style="margin-top:8px;padding:14px"><b>${esc(t.name)}</b><ul class="tips" style="margin:6px 0 0">${t.ex.map(e=>`<li><span>${esc(e.n)} <span style="color:var(--muted)">· ${e.k} × ${esc(e.r||'?')}</span></span></li>`).join('')}</ul></section>`).join('')}${r.drop?`<p class="sub" style="margin-top:8px">${r.drop} cviků mimo knihovnu jsem vynechal.</p>`:''}<div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="aigo">Jiný návrh</button><button class="btn" data-act="aiaddplan">Přidat do tréninků</button></div><p class="sub" style="margin-top:8px">Po přidání si plán můžeš upravit v záložce Tréninky.</p>`;}
-    return head('Plán s AI')+`<p class="sub">Vyber, co potřebuješ. AI použije jen cviky z knihovny a přihlédne k tvým dosavadním tréninkům.</p>${opt('goal','Cíl',['Svalová hmota','Síla','Hubnutí a kondice'])}${opt('days','Tréninků týdně',['2','3','4','5','6'])}${opt('eq','Vybavení',['Posilovna','Činky a lavice doma','Jen vlastní váha'])}${opt('len','Délka tréninku (min)',['45','60','75'])}<label class="field" style="margin-top:6px"><span>Omezení nebo přání (volitelné)</span><input class="in" id="ainote" value="${esc(SH.note)}" maxlength="200" placeholder="např. bolí mě rameno, chci víc nohy"></label>${SH.err?`<p class="sub" style="color:var(--warn)">${esc(SH.err)}</p>`:''}<button class="btn" style="width:100%;margin-top:6px" data-act="aigo"${SH.busy?' disabled':''}>${SH.busy?'AI sestavuje plán…':'Sestavit plán'}</button>`;}
+    if(SH.res){const r=SH.res;return head('Plán od AI')+`<p style="margin:0 0 10px;line-height:1.4">${esc(r.desc)}</p>${r.tr.map(t=>`<section class="card" style="margin-top:8px;padding:14px"><b>${esc(t.name)}</b><ul class="tips" style="margin:6px 0 0">${t.ex.map(e=>`<li><span>${esc(e.n)} <span style="color:var(--muted)">· ${e.k} × ${esc(e.r||'?')}</span></span></li>`).join('')}</ul></section>`).join('')}${r.tr.length<r.want?`<p class="advice" style="margin-top:8px">AI poslala jen ${r.tr.length} ${r.want===5?'z':'ze'} ${r.want} tréninků. Zkus Jiný návrh, nebo zbytek doplň ručně.</p>`:''}${r.out.length?`<p class="sub" style="margin-top:8px">Vynechal jsem, co nemáš v knihovně nebo ve vybavení: ${esc(r.out.join(', '))}.</p>`:''}${/bol|zran|úraz|operac/i.test(SH.note)?'<p class="sub" style="margin-top:8px">AI není lékař. S bolestí, která nepřechází, zajdi k lékaři nebo fyzioterapeutovi.</p>':''}${SH.err?`<p class="sub" style="color:var(--warn);margin-top:8px">${esc(SH.err)}</p>${keyb}`:''}<button class="btn" style="width:100%;margin-top:12px" data-act="aiaddplan"${SH.busy?' disabled':''}>Přidat do tréninků</button><div class="actions" style="margin-top:8px"><button class="btn ghost" data-act="aiform"${SH.busy?' disabled':''}>Změnit zadání</button><button class="btn ghost" data-act="aigo"${SH.busy?' disabled':''}>${SH.busy?'Sestavuje…':'Jiný návrh'}</button></div><p class="sub" style="margin-top:8px">Po přidání si plán můžeš upravit v záložce Tréninky.</p>`;}
+    return head('Plán s AI')+`<p class="sub">Vyber, co potřebuješ. AI použije jen cviky z knihovny a přihlédne k tvým dosavadním tréninkům.</p>${opt('goal','Cíl',['Svalová hmota','Síla','Hubnutí a kondice'])}${opt('days','Tréninků týdně',['2','3','4','5','6'])}${opt('eq','Vybavení',['Posilovna','Činky a lavice doma','Jen vlastní váha'])}${opt('len','Délka tréninku (min)',['45','60','75'])}<label class="field" style="margin-top:6px"><span>Omezení nebo přání (volitelné)</span><input class="in" id="ainote" value="${esc(SH.note)}" maxlength="200" placeholder="např. bolí mě rameno, chci víc nohy"></label>${SH.err?`<p class="sub" style="color:var(--warn)">${esc(SH.err)}</p>${keyb}`:''}<button class="btn" style="width:100%;margin-top:6px" data-act="aigo"${SH.busy?' disabled':''}>${SH.busy?'AI sestavuje plán…':'Sestavit plán'}</button>${SH.busy?'<p class="sub" style="margin-top:8px">Může to trvat i půl minuty. Okno klidně zavři, dám ti vědět.</p>':''}`;}
   if(v==='tr_info'){const x=LIBN[SH.n];if(!x)return head(SH.n||'Cvik')+'<p class="sub">Tohle je vlastní cvik, bez animace.</p>';
     const last=lastOf(x.n),b=bestSet(x.n),pr=SH.from&&SH.from.mode==='tpl';
     const seg=`<div class="segs" style="margin:0 0 12px"><button class="${SH.pane==='p'?'':'on'}" data-act="expane" data-v="t">Technika</button><button class="${SH.pane==='p'?'on':''}" data-act="expane" data-v="p">Progres</button></div>`;
@@ -2670,6 +2681,20 @@ Object.assign(ACT,{
     toast((isNew?'Trénink zapsán na '+trDate(l.date):'Trénink upraven')+(miss?' · vynecháno bez opakování: '+cv(miss):''),()=>{const L=TR().logs,j=L.findIndex(x=>x.id===nl.id);if(j>=0){if(old)L[j]=old;else L.splice(j,1);}logSort();if(day)day.undo();persist('profile');render();});
   }
 });
+/* plán od AI: rozdělaný se neztratí, i když okno zavřu */
+let AIP=null;
+const eqOk=q=>x=>q==='Jen vlastní váha'?x.eq==='Vlastní váha':q==='Činky a lavice doma'?!/stroj|kladk|multipress/i.test(x.eq):true;
+const nmKey=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+let LKEY=null;
+/* název cviku od AI → název v knihovně, i když přidá závorku nebo jinak napíše velikost písmen */
+function libName(t){if(!LKEY){LKEY={};LIB.forEach(x=>{LKEY[nmKey(x.n)]=x.n;});}t=String(t||'');return LIBN[t]?t:LKEY[nmKey(t)]||LKEY[nmKey(t.replace(/[\[(][^\])]*[\])]/g,' '))]||'';}
+function aiParse(txt,ok,days){
+  const i=txt.indexOf('{'),j=txt.lastIndexOf('}');if(i<0||j<=i)throw new Error('bad');
+  const o=JSON.parse(txt.slice(i,j+1)),out=[];
+  const tr=(Array.isArray(o.treninky)?o.treninky:[]).slice(0,days).map(t=>{const seen={};return{name:String(t&&t.nazev||'Trénink').slice(0,40),ex:(t&&Array.isArray(t.cviky)?t.cviky:[]).slice(0,14).map(e=>{const n=libName(e&&e.n);if(!n||!ok(LIBN[n])){if(e&&e.n)out.push(String(e.n).slice(0,40));return null;}if(seen[n])return null;seen[n]=1;return{n:n,k:clamp(Math.round(+e.k)||3,1,8),r:String(e.r||'').slice(0,12)};}).filter(Boolean)};}).filter(t=>t.ex.length>1);
+  if(!tr.length)throw new Error('bad');
+  return{desc:String(o.popis||'').slice(0,400),tr:tr,out:Array.from(new Set(out)),want:days};
+}
 Object.assign(ACT,{
   trempty(){const T=TR();if(!T.act){T.act=newAct('Trénink',[]);persist('profile');}S.sec='train';S.tab='train';render();window.scrollTo(0,0);},
   trstart(t){const T=TR();if(T.act){toast('Trénink už běží.');return;}const p=T.tpls.find(x=>x.id===t.dataset.id);if(!p)return;if(!p.ex.length){toast('Trénink je zatím prázdný. Přidej cviky.');return;}T.act=newAct(p.name,p.ex.map(e=>({n:e.n,r:e.r||'',sets:Array.from({length:e.k},emptySet)})));S.sec='train';S.tab='train';persist('profile');render();window.scrollTo(0,0);},
@@ -2741,24 +2766,30 @@ Object.assign(ACT,{
   trmus(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;x.m=x.m===t.dataset.v?'':t.dataset.v;persist('profile');render();},
   tren(t){const l=TR().logs.find(x=>x.id===(SH&&SH.sum&&SH.sum.lid));if(!l)return;l.en=l.en===+t.dataset.v?0:+t.dataset.v;persist('profile');SH.sum.en=l.en;renderSheet();},
   trfb(t){const a=TR().act,x=a&&a.ex[+t.dataset.e];if(!x)return;x.f=x.f===t.dataset.v?'':t.dataset.v;if(x.f!=='b')x.pn='';persist('profile');render();},
-  traiplan(){if(!SAMPLE){toast('Nejdřív vlož Gemini klíč: Jídlo → Nastavení → AI poradce.');return;}openSheet({view:'tr_ai',goal:'Svalová hmota',days:'3',eq:'Posilovna',len:'60',note:'',res:null,busy:false,err:''});},
+  traiplan(){if(!SAMPLE){openSheet({view:'tr_noai'});return;}openSheet(AIP||(AIP={view:'tr_ai',goal:'Svalová hmota',days:'3',eq:'Posilovna',len:'60',note:'',res:null,busy:false,err:''}));},
+  aiset(){closeSheet();S.sec='food';S.tab='settings';render();const k=document.querySelector('[data-gk="key"]'),c=k&&k.closest('.card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+window.scrollY-12));},
+  aiform(){if(!SH||SH.busy)return;SH.res=null;SH.err='';renderSheet();},
   aiopt(t){if(!SH||SH.busy)return;SH[t.dataset.k]=t.dataset.v;renderSheet();},
   async aigo(){
-    if(!SH||SH.busy||!SAMPLE)return;const sh=SH;sh.busy=true;sh.err='';sh.res=null;renderSheet();
-    const b=S.profile.body,names=LGROUPS.map(g=>g+': '+LIB.filter(x=>x.g===g).map(x=>x.n+' ['+x.eq+']').join(', ')).join('\n');
-    const prompt=`Jsi zkušený osobní trenér. Sestav tréninkový plán pro ${b.sex==='z'?'ženu':'muže'}, ${b.age} let, ${b.h} cm, ${b.w} kg.\nCíl: ${sh.goal}. Tréninkových dní týdně: ${sh.days}. Vybavení: ${sh.eq}. Délka jednoho tréninku: asi ${sh.len} min.${sh.note.trim()?'\nOmezení nebo přání: '+sh.note.trim():''}${trCtx()}\n\nPoužij POUZE cviky z tohoto seznamu a jejich názvy opiš přesně (v hranatých závorkách je vybavení, to do názvu nepatří):\n${names}\n\nPravidla: ${sh.eq==='Jen vlastní váha'?'jen cviky s vlastní váhou; ':sh.eq==='Činky a lavice doma'?'jen velká činka, jednoručky, EZ tyč, kettlebell a vlastní váha, žádné stroje a kladky; ':''}každý trénink ${Math.max(4,Math.round(+sh.len/10))} až ${Math.max(5,Math.round(+sh.len/9))} cviků, nejdřív základní složené cviky, pak izolované; série 2 až 5; opakování jako text (např. 8–10). Plán má přesně ${sh.days} tréninků (různých dnů) a vyvážený týdenní objem na všechny svalové skupiny.\n\nOdpověz POUZE platným JSON bez dalšího textu a bez markdownu v tomto tvaru:\n{"popis":"1 až 2 věty česky, jak plán rozložit v týdnu a proč","treninky":[{"nazev":"Název česky","cviky":[{"n":"přesný název z knihovny","k":3,"r":"8–10"}]}]}`;
-    try{
-      const r=await SAMPLE([{role:'user',content:prompt}],{cache:false});
-      const txt=(r&&r.text)||'',i=txt.indexOf('{'),j=txt.lastIndexOf('}');
-      if(i<0||j<=i)throw new Error('bad');
-      const o=JSON.parse(txt.slice(i,j+1));let drop=0;
-      const tr=(Array.isArray(o.treninky)?o.treninky:[]).slice(0,7).map(t=>({name:String(t.nazev||'Trénink').slice(0,40),ex:(Array.isArray(t.cviky)?t.cviky:[]).slice(0,14).filter(e=>{const ok=e&&LIBN[e.n];if(!ok)drop++;return ok;}).map(e=>({n:e.n,k:clamp(Math.round(+e.k)||3,1,8),r:String(e.r||'').slice(0,12)}))})).filter(t=>t.ex.length);
-      if(!tr.length)throw new Error('bad');
-      sh.res={desc:String(o.popis||'').slice(0,400),tr:tr,drop:drop};
-    }catch(e){sh.err=(e&&e.message==='bad'||e instanceof SyntaxError)?'AI vrátila plán v nečitelném tvaru. Zkus to znovu.':errMsg(e);}
-    sh.busy=false;if(SH===sh)renderSheet();
+    if(!SH||SH.busy||!SAMPLE)return;const sh=SH;sh.busy=true;sh.err='';sh.errk=false;renderSheet();
+    const b=S.profile.body,days=+sh.days,ok=eqOk(sh.eq),names=LGROUPS.map(g=>{const l=LIB.filter(x=>x.g===g&&ok(x));return l.length?g+': '+l.map(x=>x.n).join(', '):'';}).filter(Boolean).join('\n');
+    const prompt=`Jsi zkušený osobní trenér. Sestav tréninkový plán pro ${b.sex==='z'?'ženu':'muže'}, ${b.age} let, ${b.h} cm, ${b.w} kg.\nCíl: ${sh.goal}. Tréninkových dní týdně: ${sh.days}. Vybavení: ${sh.eq}. Délka jednoho tréninku: asi ${sh.len} min.${sh.note.trim()?'\nOmezení nebo přání: '+sh.note.trim():''}${trCtx()}\n\nPoužij POUZE cviky z tohoto seznamu a jejich názvy opiš přesně:\n${names}\n\nPravidla: každý trénink ${Math.max(4,Math.round(+sh.len/10))} až ${Math.max(5,Math.round(+sh.len/9))} cviků, žádný cvik v jednom tréninku dvakrát, nejdřív základní složené cviky, pak izolované; série 2 až 5; opakování jako text (např. 8–10), u výdrží jako Plank sekundy (např. 30 s). Plán má přesně ${days} ${days<5?'tréninky':'tréninků'} (různé dny) a vyvážený týdenní objem na všechny svalové skupiny.\n\nOdpověz POUZE platným JSON bez dalšího textu a bez markdownu v tomto tvaru:\n{"popis":"1 až 2 věty česky, jak plán rozložit v týdnu a proč","treninky":[{"nazev":"Název česky","cviky":[{"n":"přesný název ze seznamu","k":3,"r":"8–10"}]}]}`;
+    let best=null,err=null;
+    for(let i=0;i<2;i++){ // nečitelný nebo neúplný plán zkusí jednou sám znovu
+      try{
+        const r=await Promise.race([SAMPLE([{role:'user',content:prompt}],{cache:false}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),120000))]);
+        const p=aiParse((r&&r.text)||'',ok,days);if(!best||p.tr.length>best.tr.length)best=p;err=null;
+        if(best.tr.length>=days)break;
+      }catch(e){if(!best)err=e;if(!(e&&(e.message==='bad'||e instanceof SyntaxError)))break;}
+    }
+    if(best){sh.res=best;sh.err='';}
+    else sh.err=(err&&err.message==='bad'||err instanceof SyntaxError)?'AI dvakrát vrátila plán, který nejde použít. Zkus to znovu za chvíli.':err&&err.message==='slow'?'AI neodpověděla ani za dvě minuty. Zkus to znovu.':errMsg(err);
+    if(!best&&err&&err.code==='bad_key')sh.errk=true;
+    sh.busy=false;
+    if(SH===sh)renderSheet();
+    else if(AIP===sh)toast(best?'Plán od AI je hotový':'Plán od AI se nepovedl',()=>openSheet(sh),best?'Zobrazit':'Proč');
   },
-  aiaddplan(){if(!SH||!SH.res)return;const T=TR();SH.res.tr.slice().reverse().forEach(t=>{let nm=t.name,c=2;while(T.tpls.some(x=>x.name===nm))nm=t.name+' '+(c++);T.tpls.unshift({id:uid(),name:nm,ex:t.ex.map(e=>({n:e.n,k:e.k,r:e.r}))});});persist('profile');const n=SH.res.tr.length;closeSheet();S.tab='ttpl';render();window.scrollTo(0,0);toast('Přidáno tréninků: '+n);},
+  aiaddplan(){if(!SH||!SH.res)return;const T=TR();SH.res.tr.slice().reverse().forEach(t=>{let nm=t.name,c=2;while(T.tpls.some(x=>x.name===nm))nm=t.name+' '+(c++);T.tpls.unshift({id:uid(),name:nm,ex:t.ex.map(e=>({n:e.n,k:e.k,r:e.r}))});});persist('profile');const n=SH.res.tr.length;AIP=null;closeSheet();S.tab='ttpl';render();window.scrollTo(0,0);toast('Přidáno tréninků: '+n);},
   expane(t){if(!SH)return;SH.pane=t.dataset.v;renderSheet();},
   exm(t){if(!SH)return;SH.m=t.dataset.v;renderSheet();},
   charts(){S.tab='charts';render();window.scrollTo(0,0);},
